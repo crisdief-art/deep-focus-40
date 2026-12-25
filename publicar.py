@@ -9,9 +9,9 @@ def conectar():
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
     yt = build("youtube", "v3", credentials=Credentials(None, refresh_token=os.environ["YT_REFRESH_TOKEN"], client_id=os.environ["YT_CLIENT_ID"], client_secret=os.environ["YT_CLIENT_SECRET"], token_uri="https://oauth2.googleapis.com/token"))
-    c = yt.channels().list(part="snippet", mine=True).execute().get("items", []); nome = c[0]["snippet"]["title"] if c else "nenhum"
+    c = yt.channels().list(part="snippet,status", mine=True).execute().get("items", []); nome = c[0]["snippet"]["title"] if c else "nenhum"
     if CANAL not in nome.lower().replace(" ", ""): raise SystemExit(f"A autorizacao e do canal errado ({nome}). Nada foi publicado.")
-    print("Acesso ao canal OK:", nome); return yt
+    print("Acesso ao canal OK:", nome, "| videos longos:", c[0].get("status", {}).get("longUploadsStatus")); return yt
 def na_playlist(yt, som, vid):
     nome = cat.playlist(som); achar = lambda: next((p["id"] for p in paginas(yt.playlists(), part="snippet", mine=True) if p["snippet"]["title"] == nome), None)
     pid = achar()
