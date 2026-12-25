@@ -15,6 +15,9 @@ def par():
     d = urllib.parse.urlencode({"code": "4/teste", "client_id": os.environ["YT_CLIENT_ID"], "client_secret": os.environ["YT_CLIENT_SECRET"], "redirect_uri": "https://developers.google.com/oauthplayground", "grant_type": "authorization_code"}).encode()
     try: urllib.request.urlopen("https://oauth2.googleapis.com/token", d); r = "ok"
     except urllib.error.HTTPError as e: r = json.loads(e.read()).get("error")
+    alvo = os.environ["YT_CLIENT_ID"]; import itertools   # confere a leitura do ID (publico) onde l e 1 se confundem
+    cand = ["907981609920-klf9" + "".join(("4", a, b, "f38henec7in", c, "4pvras68t", d, "a7j")) + ".apps.googleusercontent.com" for a, b, c, d in itertools.product("1l", repeat=4)]
+    print("Formato leitura:", cand.index(alvo) if alvo in cand else "nenhuma")
     print("Formato par: cliente", os.environ["YT_CLIENT_ID"].split("-")[-1][:4], "| id + secreta:", "combinam" if r == "invalid_grant" else r)
 def conectar():
     for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"): os.environ[k] = os.environ[k].strip()
