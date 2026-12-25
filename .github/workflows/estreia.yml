@@ -1,0 +1,25 @@
+name: estreia
+on: workflow_dispatch   # so quando for pedido: publica os 6 videos na hora
+permissions: {contents: read}
+jobs:
+  estreia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        som: [gama_marrom, beta_rosa, alfa_chuva, marrom, cafe, pomodoro]
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg libcairo2 fontconfig
+          mkdir -p ~/.fonts && cp fontes/*.ttf ~/.fonts/ && fc-cache -f
+          pip install numpy cairocffi google-api-python-client google-auth
+          python publicar.py
+        env:
+          MODO: publico
+          SOM: ${{ matrix.som }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
