@@ -26,43 +26,55 @@ def riacho(rng):
     return b
 
 VOGAIS = [(730, 1090, 2440), (530, 1840, 2480), (390, 1990, 2550), (570, 840, 2410), (440, 1020, 2240), (300, 870, 2240), (640, 1190, 2390)]
-_silabas = {}
+TONS = [96, 104, 111, 119, 127, 136, 146, 158, 171, 183, 194, 206, 218, 101, 123, 152, 189, 211]
+_s = {}; _ir = None
 def silabas(rng, tom):
-    """Silabas sinteticas sem palavra nenhuma: servem so para o murmurio."""
-    if tom not in _silabas:
+    """Voz com tom que oscila, vogais que deslizam e ar: sem harmonicos parados (o que soava metalico)."""
+    if tom not in _s:
         L = []
-        for _ in range(60):
-            d = int(SR * rng.uniform(.11, .26)); t = np.arange(d) / SR; v = VOGAIS[int(rng.integers(0, 7))]
-            f0 = tom * rng.uniform(.88, 1.15) * (1 + rng.uniform(-.12, .06) * t / t[-1]); fase = 2*np.pi*np.cumsum(f0) / SR; x = np.zeros(d)
-            for h in range(1, int(3000 / tom)):
-                f = h * tom; x += sum(a / (1 + ((f - c) / 110) ** 2) for a, c in zip((1, .5, .2), v)) * np.sin(h * fase + rng.uniform(0, 6))
-            x += ruido(rng, d, 0, 1500, 4000) * .10 * np.exp(-t * 40)
-            L.append(x / (np.std(x) + 1e-9) * np.clip(np.sin(np.pi * t / t[-1]), 0, 1) ** .7)
-        _silabas[tom] = L
-    return _silabas[tom]
-def cafe(rng):
-    """Cafeteria: 18 vozes distantes sobrepostas, sala reverberante e raras xicaras suaves."""
-    n = BLOCO + FADE; seco = np.zeros((n, 2))
-    for v in range(18):
-        L = silabas(rng, (98, 112, 125, 175, 198, 215)[v % 6]); lado = .2 + .6 * ((v * 7) % 18) / 17; vol = .5 + .5 * ((v * 5) % 18) / 17
-        i = int(rng.integers(0, SR * 2))
+        for _ in range(110):
+            d = int(SR * rng.uniform(.10, .30)); t = np.arange(d) / SR; u = t / t[-1]
+            a, b = (np.array(VOGAIS[int(rng.integers(0, 7))]) for _ in range(2))
+            osc = np.interp(t, np.linspace(0, t[-1], 9), np.cumsum(rng.normal(0, .009, 9)))
+            f0 = tom * rng.uniform(.80, 1.28) * (1 + rng.uniform(-.16, .08) * u + osc); fase = 2*np.pi*np.cumsum(f0) / SR; x = np.zeros(d)
+            for h in range(1, int(2600 / tom)):
+                f = h * f0; env = sum(p / (1 + ((f - (a[k] + (b[k] - a[k]) * u)) / (120 + 50 * k)) ** 2) for k, p in enumerate((1, .33, .08)))
+                x += (env + .10 / h) * np.sin(h * fase + rng.uniform(0, 6))
+            x /= np.std(x) + 1e-9
+            x += ruido(rng, d, -.5, 300, 2200) * .30
+            if rng.random() < .35: x += ruido(rng, d, 0, 1200, 3200) * .5 * np.exp(-t * 45)
+            L.append(x / np.std(x) * np.sin(np.pi * u ** .8) ** .9)
+        _s[tom] = L
+    return _s[tom]
+def sala():
+    """Reverberacao fixa em que o agudo morre primeiro, como em sala com gente e moveis."""
+    global _ir
+    if _ir is None:
+        r = np.random.default_rng(40); m = int(SR * 1.1); t = np.arange(m) / SR; f = np.fft.rfftfreq(m, 1 / SR); _ir = []
+        for _ in range(12):   # 6 posicoes na sala, esquerda e direita
+            W = np.fft.rfft(r.standard_normal(m)); lo = 1 / (1 + (f / 500) ** 4); hi = 1 / (1 + (1500 / np.maximum(f, 1)) ** 4); mid = np.clip(1 - lo - hi, 0, 1)
+            x = sum(np.fft.irfft(W * g, m) * np.exp(-t * q) for g, q in ((lo, 7), (mid, 10), (hi, 24))) * np.minimum(1, t / .012)
+            x /= np.sqrt((x ** 2).sum()); x[0] += .28; _ir.append(x)
+    return _ir
+def cafe(rng, corte=1700, xicara=.9):
+    """Cafeteria: 18 vozes distantes, sala quente e raras xicaras abafadas (som aprovado em 25/12/2026)."""
+    n = BLOCO + FADE; grupos = np.zeros((6, n, 2))
+    for v, tom in enumerate(TONS):
+        L = silabas(rng, tom); lado = .2 + .6 * ((v * 7) % 18) / 17; vol = .45 + .55 * ((v * 5) % 18) / 17; i = int(rng.integers(0, SR * 2)); seco = grupos[v % 6]
         while i < n - SR:
-            for _ in range(int(rng.integers(4, 14))):   # uma "frase"
-                s = L[int(rng.integers(0, 60))]; j = min(len(s), n - i)
+            for _ in range(int(rng.integers(3, 13))):
+                s = L[int(rng.integers(0, len(L)))]; j = min(len(s), n - i)
                 if j <= 0: break
-                g = vol * rng.uniform(.6, 1); seco[i:i+j, 0] += s[:j] * g * (1 - lado); seco[i:i+j, 1] += s[:j] * g * lado
-                i += int(len(s) * rng.uniform(.8, 1.05))
-            i += int(SR * rng.uniform(.5, 2.8))
-    for _ in range(rng.poisson(.9)):
-        d = int(SR * .5); i = int(rng.integers(0, n - d)); t = np.arange(d) / SR; f = rng.uniform(1900, 3200)
-        s = sum(a * np.sin(2*np.pi*f*r*t) * np.exp(-t * q) for r, a, q in ((1, 1, 16), (2.76, .5, 28), (5.4, .2, 45))) * np.minimum(1, t * 800)
-        seco[i:i+d, int(rng.integers(0, 2))] += s * rng.uniform(.5, 1.2)
-    m = int(SR * .7); t = np.arange(m) / SR; N = n + m; f = np.fft.rfftfreq(N, 1 / SR); out = []
-    for c in range(2):
-        r = rng.standard_normal(m) * np.exp(-t * 8); r /= np.sqrt((r ** 2).sum()); r[0] += .5
-        out.append(np.fft.irfft(np.fft.rfft(seco[:, c], N) * np.fft.rfft(r, N) / (1 + (f / 2600) ** 4), N)[:n])
-    x = np.stack(out, axis=1)
-    return x * .034 + camadas(rng, .034, -.9, 40, 1800)
+                g = vol * rng.uniform(.45, 1); seco[i:i+j, 0] += s[:j] * g * (1 - lado); seco[i:i+j, 1] += s[:j] * g * lado
+                i += int(len(s) * rng.uniform(.75, 1.15))
+            i += int(SR * rng.uniform(.5, 3))
+    for _ in range(rng.poisson(xicara)):   # xicara abafada na mesa: toque curto, sem ressoar
+        d = int(SR * .12); i = int(rng.integers(0, n - d)); t = np.arange(d) / SR; f = rng.uniform(750, 1300); l = rng.uniform(.3, .7); seco = grupos[int(rng.integers(0, 6))]
+        s = sum(a * np.sin(2*np.pi*f*r*t) * np.exp(-t * q) for r, a, q in ((1, .6, 75), (1.83, .25, 120))) + ruido(rng, d, -.5, 200, 1800) * .35 * np.exp(-t * 90)
+        s *= np.minimum(1, t * 500) * rng.uniform(.6, 1.2); seco[i:i+d, 0] += s * (1 - l); seco[i:i+d, 1] += s * l
+    ir = sala(); N = n + len(ir[0]); f = np.fft.rfftfreq(N, 1 / SR)
+    x = np.stack([np.fft.irfft(sum(np.fft.rfft(grupos[k][:, c], N) * np.fft.rfft(ir[2 * k + c], N) for k in range(6)) / (1 + (f / corte) ** 4), N)[:n] for c in range(2)], axis=1)
+    return x * .036 + camadas(rng, .030, -1.0, 40, 1200)
 
 BASES = {"marrom": lambda r: camadas(r, .10, -1.0, 25, 6000), "rosa": lambda r: camadas(r, .065, -.5, 30, 14000),
          "branco": lambda r: camadas(r, .050, 0, 60, 11000), "cabine": lambda r: camadas(r, .11, -.9, 30, 1500),
