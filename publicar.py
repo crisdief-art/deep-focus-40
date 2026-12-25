@@ -48,8 +48,13 @@ def main():
     try: configurar.preencher(yt)
     except Exception as e: print("Canal nao preenchido:", e)
     if modo == "conferir": return
-    if modo != "teste" and any(v["snippet"]["title"] == cat.titulo(som) for v in paginas(yt.search(), part="snippet", forMine=True, type="video", q=cat.SONS[som][0])) and os.environ.get("SOM"):
-        print("Ja publicado, nao repito:", cat.titulo(som)); return
+    if os.environ.get("SOM") and modo != "teste":   # trava: nao publica o mesmo som duas vezes no mesmo lote
+        envios = yt.channels().list(part="contentDetails", mine=True).execute()["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
+        try: titulos = {i["snippet"]["title"] for i in paginas(yt.playlistItems(), part="snippet", playlistId=envios)}
+        except Exception as e:
+            if "playlistNotFound" not in str(e): raise
+            titulos = set()   # canal ainda sem nenhum video
+        if cat.titulo(som) in titulos: print("Ja publicado, nao repito:", cat.titulo(som)); return
     gerar.gerar(som, 3 if modo == "teste" else 0, quando.date().toordinal() + 9000000 + 1000003 * list(cat.SONS).index(som), "video.mp4", "capa.jpg")
     st = {"privacyStatus": "public" if modo == "publico" else "private", "selfDeclaredMadeForKids": False}
     if modo == "agendado": st["publishAt"] = quando.isoformat()

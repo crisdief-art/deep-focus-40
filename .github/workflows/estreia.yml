@@ -1,5 +1,7 @@
 name: estreia
-on: workflow_dispatch   # so quando for pedido: publica os 6 videos na hora
+on:
+  workflow_dispatch:
+  push: {branches: [main], paths: [estreia.txt]}   # so quando for pedido: publica os videos da estreia na hora
 permissions: {contents: read}
 jobs:
   estreia:
@@ -9,14 +11,15 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        som: [gama_marrom, beta_rosa, alfa_chuva, marrom, cafe, pomodoro]
+        som: [gama_marrom, beta_rosa, alfa_chuva, marrom, cafe, pomodoro, cabine]
     steps:
       - uses: actions/checkout@v4
       - run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg libcairo2 fontconfig
           mkdir -p ~/.fonts && cp fontes/*.ttf ~/.fonts/ && fc-cache -f
           pip install numpy cairocffi google-api-python-client google-auth
-          python publicar.py
+          python publicar.py 2>&1 | tee saida.txt; R=${PIPESTATUS[0]}
+          echo "::notice::$(grep -E '^(publico|Capa|Playlist|Ja publicado|google\.|googleapiclient\.)' saida.txt | cut -c1-400 | tr '\n' ' ')"; exit $R
         env:
           MODO: publico
           SOM: ${{ matrix.som }}

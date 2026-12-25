@@ -22,7 +22,7 @@ SONS = {
  "alfa_puro": ("10 Hz Alpha PURE", "Binaural Beats, No Noise", "Calm Focus", "PURE version: only two tones, 10 Hz apart, with nothing else in the mix.", "nada", a10, False, 1, "ondas", AL),
  "riacho": ("Forest Stream", "Running Water, No Birds", "Studying", "Shallow water moving over stones, without birds or music.", "riacho", None, False, 3, "rio", AM),
 }
-ESTREIA = ["gama_marrom", "beta_rosa", "alfa_chuva", "marrom", "cafe", "pomodoro"]
+ESTREIA = ["gama_marrom", "beta_rosa", "alfa_chuva", "marrom", "cafe", "pomodoro", "cabine"]
 ESCALA = [s for s in SONS if s not in ESTREIA] + ESTREIA
 INICIO = dt.date(2026, 12, 28)   # segunda, quarta e sexta
 def som_do_dia(dia):
