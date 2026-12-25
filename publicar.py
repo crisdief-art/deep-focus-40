@@ -9,9 +9,16 @@ def formato():
     """Diz so se cada chave tem o formato esperado; nunca mostra o valor."""
     i, c, r = (os.environ[k] for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"))
     print("Formato canal: id", i.endswith(".apps.googleusercontent.com") and i[:1].isdigit(), "| secreta", c.startswith("GOCSPX-"), "| refresh", r.startswith("1//"), "| espacos no meio", any(len(x.split()) != 1 for x in (i, c, r)))
+def par():
+    """Testa se ID e chave secreta sao do mesmo cliente, com um codigo falso (nao usa o refresh token)."""
+    import json, urllib.error, urllib.parse, urllib.request
+    d = urllib.parse.urlencode({"code": "4/teste", "client_id": os.environ["YT_CLIENT_ID"], "client_secret": os.environ["YT_CLIENT_SECRET"], "redirect_uri": "https://developers.google.com/oauthplayground", "grant_type": "authorization_code"}).encode()
+    try: urllib.request.urlopen("https://oauth2.googleapis.com/token", d); r = "ok"
+    except urllib.error.HTTPError as e: r = json.loads(e.read()).get("error")
+    print("Formato par: cliente", os.environ["YT_CLIENT_ID"].split("-")[-1][:4], "| id + secreta:", "combinam" if r == "invalid_grant" else r)
 def conectar():
     for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"): os.environ[k] = os.environ[k].strip()
-    formato()
+    formato(); par()
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
     yt = build("youtube", "v3", credentials=Credentials(None, refresh_token=os.environ["YT_REFRESH_TOKEN"], client_id=os.environ["YT_CLIENT_ID"], client_secret=os.environ["YT_CLIENT_SECRET"], token_uri="https://oauth2.googleapis.com/token"))
