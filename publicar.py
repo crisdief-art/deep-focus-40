@@ -38,6 +38,19 @@ def por_capa(yt, vid):
         except Exception:
             if n == 5: raise
             time.sleep(30 * (n + 1))
+def substituir(yt, novo, antigo, som):
+    """Deixa o video antigo privado (nao apaga), so depois que o novo estiver publico e processado."""
+    for _ in range(120):
+        i = yt.videos().list(part="status", id=novo).execute(num_retries=5).get("items", []); st = i[0]["status"] if i else {}
+        if st.get("uploadStatus") in ("failed", "rejected", "deleted"): raise SystemExit(f"O video novo falhou no YouTube ({st}). O antigo continua no ar.")
+        if st.get("uploadStatus") == "processed" and st.get("privacyStatus") == "public": break
+        time.sleep(60)
+    else: raise SystemExit("O video novo ainda nao terminou de processar. O antigo continua no ar.")
+    v = yt.videos().list(part="snippet,status", id=antigo).execute(num_retries=5)["items"][0]
+    if antigo == novo or v["snippet"]["title"] != cat.titulo(som): raise SystemExit("O video antigo nao confere com o som. Nada mudou nele.")
+    st = {k: v["status"][k] for k in ("embeddable", "license", "publicStatsViewable", "selfDeclaredMadeForKids", "containsSyntheticMedia") if k in v["status"]}
+    r = yt.videos().update(part="status", body={"id": antigo, "status": {**st, "privacyStatus": "private"}}).execute(num_retries=5)
+    print("Substituido: novo", novo, "publico e processado | antigo", antigo, r["status"]["privacyStatus"])
 def main():
     if not all(os.environ.get(k) for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN")): print("Chaves do YouTube ainda nao configuradas. Nada a fazer."); return
     from googleapiclient.http import MediaFileUpload
@@ -48,7 +61,9 @@ def main():
     try: configurar.preencher(yt)
     except Exception as e: print("Canal nao preenchido:", e)
     if modo == "conferir": return
-    if os.environ.get("SOM") and modo != "teste":   # trava: nao publica o mesmo som duas vezes no mesmo lote
+    antigo = os.environ.get("SUBSTITUI", "").strip()
+    if antigo and not (os.environ.get("SOM") and modo == "publico"): raise SystemExit("Substituir pede o som e o modo publico.")
+    if os.environ.get("SOM") and modo != "teste" and not antigo:   # trava: nao publica o mesmo som duas vezes no mesmo lote
         envios = yt.channels().list(part="contentDetails", mine=True).execute()["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
         try: titulos = {i["snippet"]["title"] for i in paginas(yt.playlistItems(), part="snippet", playlistId=envios)}
         except Exception as e:
@@ -65,4 +80,5 @@ def main():
     for rot, f in (("Capa", lambda: por_capa(yt, r["id"])), ("Playlist", lambda: modo != "teste" and na_playlist(yt, som, r["id"]))):
         try: f()
         except Exception as e: print(rot, "nao enviada:", e)
+    if antigo: substituir(yt, r["id"], antigo, som)
 if __name__ == "__main__": main()

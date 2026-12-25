@@ -6,6 +6,7 @@ on:
     inputs:
       modo: {description: "conferir, teste, publico ou agendado", default: "conferir"}
       som: {description: "Som (vazio = o do dia)", default: ""}
+      substitui: {description: "ID do video antigo do mesmo som, que fica privado depois (so com modo publico)", default: ""}
 permissions: {contents: read}
 concurrency: publicar
 jobs:
@@ -22,6 +23,7 @@ jobs:
         env:
           MODO: ${{ github.event.inputs.modo || 'agendado' }}
           SOM: ${{ github.event.inputs.som }}
+          SUBSTITUI: ${{ github.event.inputs.substitui }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
