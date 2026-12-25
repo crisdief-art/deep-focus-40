@@ -1,11 +1,11 @@
-"""Deep Focus 40 - tela do video (cena escura e parada + minutos restantes), capa, logo e banner."""
-import math, random, sys
+"""Deep Focus 40 - painel do cronometro, capa, logo e banner."""
+import math
 import cairocffi as cairo
 import catalogo as cat
 W, H = 1920, 1080
 BRANCO, FUNDO, FUNDO2 = (.90, .97, .98), (.012, .045, .062), (.025, .105, .130)
 CIANO = (.36, .88, .92)
-COR = {"ondas": CIANO, "senoide": (.50, .66, 1.), "chuva": (.45, .80, .78), "dunas": (.93, .62, .36), "xicara": (.98, .76, .46), "rio": (.50, .88, .58)}
+COR = {"mesa": CIANO, "janela": (.55, .78, 1.), "biblioteca": (.98, .74, .42), "cafe": (.98, .76, .46), "riacho": (.56, .90, .66), "aviao": (.72, .70, 1.)}
 def texto(c, s, x, y, tam, k=BRANCO, a=1, forte=False, al="e", larg=None):
     c.select_font_face("Poppins" if forte else "Poppins Light", 0, 1 if forte else 0); c.set_font_size(tam); l = c.text_extents(s)[4]
     if larg and l > larg: tam *= larg / l; c.set_font_size(tam); l = c.text_extents(s)[4]
@@ -23,64 +23,35 @@ def logo(c, x, y, r, fundo=False):
     a = math.pi * .82; c.arc(97 * math.cos(a), 97 * math.sin(a), 8, 0, 7); c.fill()
     texto(c, "40", 0, 20, 92, BRANCO, forte=True, al="m")
     c.set_line_width(5); c.set_source_rgb(*CIANO); curva(c, lambda q: 52 + 11 * math.sin(q / 60 * 3 * math.pi) * math.cos(q / 60 * math.pi / 2), -60, 60, 1); c.stroke(); c.restore()
-def cena(c, tipo, f=1.0):
-    """Desenho de fundo; f = forca (1 no video, mais na capa)."""
-    k = COR[tipo]; g = cairo.LinearGradient(0, 0, W * .5, H); g.add_color_stop_rgb(0, *FUNDO); g.add_color_stop_rgb(1, *FUNDO2); c.set_source(g); c.paint()
-    q = cairo.RadialGradient(1400, 620, 0, 1400, 620, 900); q.add_color_stop_rgba(0, *k, .10 * f); q.add_color_stop_rgba(1, *k, 0); c.set_source(q); c.paint()
-    c.set_line_cap(1); r = random.Random(40)
-    if tipo == "ondas":
-        for i in range(16):
-            c.set_line_width(3); c.set_source_rgba(*k, min(1, (.34 - i * .02) * f)); c.arc(1400, 540, 250 + i * 52, 0, 7); c.stroke()
-    elif tipo == "senoide":
-        for i in range(13):
-            c.set_line_width(3); c.set_source_rgba(*k, min(1, (.08 + .20 * math.sin(math.pi * i / 12)) * f))
-            curva(c, lambda x: 840 + (i - 6) * 11 + (30 + i * 10) * math.sin(x / 150 + i * .16), -20, W + 20); c.stroke()
-    elif tipo == "chuva":
-        for _ in range(230):
-            x, y, l = r.uniform(0, W), r.uniform(-60, H), r.uniform(40, 150); c.set_line_width(r.uniform(1.5, 4)); c.set_source_rgba(*k, min(1, r.uniform(.06, .30) * f)); c.move_to(x, y); c.line_to(x - l * .10, y + l); c.stroke()
-    elif tipo == "dunas":
-        for i in range(6):
-            c.set_source_rgba(*[v * (.62 - i * .085) for v in k], min(1, .34 * f)); curva(c, lambda x: 640 + i * 78 + (62 - i * 5) * math.sin(x / (330 - i * 22) + i * 1.3), -20, W + 20); c.line_to(W + 20, H); c.line_to(-20, H); c.fill()
-    elif tipo == "xicara":
-        for _ in range(26):
-            x, y, s = r.uniform(0, W), r.uniform(40, 620), r.uniform(24, 95); c.set_source_rgba(*k, min(1, r.uniform(.03, .11) * f)); c.arc(x, y, s, 0, 7); c.fill()
-        c.set_source_rgba(k[0] * .22, k[1] * .20, k[2] * .20, 1); c.rectangle(0, 930, W, 150); c.fill()
-        if f < 1: c.translate(-520, 0)   # no video, longe do cronometro
-        c.set_source_rgba(*k, min(1, .55 * f)); c.move_to(1230, 760); c.curve_to(1235, 900, 1290, 930, 1400, 930); c.curve_to(1510, 930, 1565, 900, 1570, 760); c.close_path(); c.fill()
-        c.set_line_width(20); c.set_source_rgba(*k, min(1, .55 * f)); c.arc(1572, 825, 48, -1.35, 1.75); c.stroke()
-        c.set_line_width(9); c.set_source_rgba(*k, min(1, .55 * f)); c.move_to(1170, 944); c.line_to(1630, 944); c.stroke()
-    elif tipo == "rio":
-        for i in range(24):
-            c.set_line_width(r.uniform(2, 5)); c.set_source_rgba(*k, min(1, r.uniform(.08, .30) * f)); s = r.uniform(0, 1)
-            curva(c, lambda x: 690 + i * 17 + 46 * math.sin(x / 260 + .06 * i) + 7 * math.sin(x / 61 + s * 6), -20, W + 20); c.stroke()
-def base(som):
-    s = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H); c = cairo.Context(s); tipo = cat.SONS[som][8]; c.save(); cena(c, tipo, .55); c.restore()
-    logo(c, 150, 150, 62); texto(c, "Deep Focus 40", 240, 164, 40, a=.75)
-    texto(c, cat.SONS[som][0], 88, 480, 72, a=.90, forte=True, larg=940); texto(c, "4 sessions, soft bell" if cat.SONS[som][6] else "for " + cat.SONS[som][2].lower(), 88, 552, 42, COR[tipo], .85)
-    if cat.fone(som): texto(c, "Stereo headphones required", 88, 624, 34, a=.65)
-    return s
-def quadro(fundo, som, minuto, total):
-    """Um quadro por minuto: nada pisca nem se mexe enquanto a pessoa trabalha."""
-    s = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H); c = cairo.Context(s); c.set_source_surface(fundo); c.paint()
-    k = COR[cat.SONS[som][8]]; x, y, r = 1400, 540, 190
+PX, PY, PW, PH = 0, 790, 1240, 290   # painel do cronometro, canto de baixo a esquerda
+def painel(som, minuto, total):
+    """Um painel por minuto (transparente), por cima da cena: nada pisca."""
+    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, PW, PH); c = cairo.Context(s); k = COR[cat.SONS[som][8]]
+    c.save(); c.scale(1, PH / PW * 1.05); g = cairo.RadialGradient(120, PW * .95, 0, 120, PW * .95, PW * .92)
+    for i in range(9): q = i / 8; g.add_color_stop_rgba(q, *FUNDO, .66 * (1 - q * q * (3 - 2 * q)))
+    c.set_source(g); c.paint(); c.restore(); x, y, r = 152, 160, 78
     if cat.SONS[som][6]:
-        p = minuto % 30; foco = p < 25; falta, inteiro = (25 - p, 25) if foco else (30 - p, 5); rot = f"{'focus' if foco else 'break'} {min(4, minuto // 30 + 1)} of 4"; num = f"{falta} min"
-    else: falta, inteiro = total - minuto, total; num = f"{falta // 60}:{falta % 60:02d}" if total > 60 else f"{falta} min"; rot = "time left"
-    c.set_source_rgba(*FUNDO, .88); c.arc(x, y, r + 26, 0, 7); c.fill(); c.set_line_cap(1)
-    c.set_line_width(6); c.set_source_rgba(*k, .20); c.arc(x, y, r, 0, 7); c.stroke()
-    c.set_line_width(9); c.set_source_rgba(*k, .80); c.arc(x, y, r, -math.pi / 2, -math.pi / 2 + 2 * math.pi * falta / inteiro); c.stroke()
-    texto(c, num, x, y + 30, 112 if ":" in num else 84, a=.92, al="m", forte=True); texto(c, rot, x, y + 88, 32, a=.65, al="m")
+        p = minuto % 30; foco = p < 25; falta, inteiro = (25 - p, 25) if foco else (30 - p, 5); rot = f"{'Focus' if foco else 'Break'} {min(4, minuto // 30 + 1)} of 4"; num = str(falta)
+    else: falta, inteiro = total - minuto, total; num = f"{falta // 60}:{falta % 60:02d}" if total > 60 else str(falta); rot = "Stereo headphones required" if cat.fone(som) else "for " + cat.SONS[som][2].lower()
+    c.set_line_cap(1); c.set_line_width(4); c.set_source_rgba(*k, .25); c.arc(x, y, r, 0, 7); c.stroke()
+    c.set_line_width(6); c.set_source_rgba(*k, .85); c.arc(x, y, r, -math.pi / 2, -math.pi / 2 + 2 * math.pi * falta / inteiro); c.stroke()
+    texto(c, num, x, y + 12, 50, a=.94, al="m", forte=True); texto(c, "min" if ":" not in num else "left", x, y + 40, 20, a=.7, al="m")
+    texto(c, cat.SONS[som][0], 268, 154, 38, a=.94, forte=True, larg=860); texto(c, rot, 268, 198, 28, k, .9)
     return s
 def capa(som, saida):
-    s = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H); c = cairo.Context(s); tipo = cat.SONS[som][8]; k = COR[tipo]; cena(c, tipo, 2.1); n = cat.SONS[som][0]
-    g = cairo.LinearGradient(0, 0, 1500, 0); g.add_color_stop_rgba(0, *FUNDO, .94); g.add_color_stop_rgba(.55, *FUNDO, .72); g.add_color_stop_rgba(1, *FUNDO, 0); c.set_source(g); c.paint()
-    if "Pomodoro" in n: a, b = "25 / 5", "POMODORO"
-    elif " Hz " in n: a, b = n.split(" Hz")[0] + " Hz", n.split("Hz ")[1].split(" + ")[0].upper()
-    else: a, b = {"cafe": ("CAFE", "QUIET AMBIENCE"), "cabine": ("CABIN", "AIRPLANE HUM"), "chuva": ("RAIN", "NO THUNDER"), "riacho": ("STREAM", "FOREST WATER")}.get(som, (n.split()[0].upper(), "NOISE"))
-    texto(c, a, 80, 480, 330, forte=True, larg=1180); texto(c, b, 90, 640, 130, k, forte=True, larg=1150)
-    if " + " in n: texto(c, "+ " + n.split(" + ")[1], 90, 775, 90, larg=1150)
+    import cv2, movimento, numpy as np
+    n = cat.SONS[som][0]; tipo = cat.SONS[som][8]; k = COR[tipo]; f = movimento.foto(tipo).astype(np.float32) / 255
+    f = np.clip(f ** .74 * 1.22, 0, 1)   # a capa e mais clara que o video, para aparecer no celular
+    b = np.dstack([(f * 255).astype(np.uint8), np.full((H, W), 255, np.uint8)]).copy(); fundo = cairo.ImageSurface.create_for_data(memoryview(b.tobytes()) and bytearray(b.tobytes()), cairo.FORMAT_RGB24, W, H)
+    s = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H); c = cairo.Context(s); c.set_source_surface(fundo); c.paint()
+    g = cairo.LinearGradient(0, 0, 1450, 0); g.add_color_stop_rgba(0, *FUNDO, .90); g.add_color_stop_rgba(.55, *FUNDO, .66); g.add_color_stop_rgba(1, *FUNDO, 0); c.set_source(g); c.paint()
+    if "Pomodoro" in n: a, b2 = "25 / 5", "POMODORO"
+    elif " Hz " in n: a, b2 = n.split(" Hz")[0] + " Hz", n.split("Hz ")[1].split(" + ")[0].upper()
+    else: a, b2 = {"cafe": ("CAFE", "QUIET AMBIENCE"), "cabine": ("CABIN", "AIRPLANE HUM"), "chuva": ("RAIN", "NO THUNDER"), "riacho": ("STREAM", "FOREST WATER")}.get(som, (n.split()[0].upper(), "NOISE"))
+    texto(c, a, 80, 480, 330, forte=True, larg=1120); texto(c, b2, 90, 640, 130, k, forte=True, larg=980)
+    if " + " in n: texto(c, "+ " + n.split(" + ")[1], 90, 775, 90, larg=980)
     c.set_source_rgb(*k); c.rectangle(90, 860, 640, 130); c.fill(); texto(c, cat.dur(som).upper(), 410, 957, 100, FUNDO, forte=True, al="m", larg=580)
-    logo(c, 1690, 210, 125, True); s.write_to_png(saida)
+    logo(c, 1735, 165, 100, True); s.write_to_png(saida)
 def marcas():
     s = cairo.ImageSurface(cairo.FORMAT_RGB24, 1024, 1024); c = cairo.Context(s); g = cairo.RadialGradient(512, 420, 20, 512, 512, 740); g.add_color_stop_rgb(0, .04, .21, .25); g.add_color_stop_rgb(1, *FUNDO); c.set_source(g); c.paint(); logo(c, 512, 512, 345); s.write_to_png("logo.png")
     s = cairo.ImageSurface(cairo.FORMAT_RGB24, 2560, 1440); c = cairo.Context(s); g = cairo.LinearGradient(0, 0, 2560, 1440); g.add_color_stop_rgb(0, *FUNDO); g.add_color_stop_rgb(1, *FUNDO2); c.set_source(g); c.paint(); c.set_line_width(3)
