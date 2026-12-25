@@ -85,7 +85,7 @@ def marcas():
     s = cairo.ImageSurface(cairo.FORMAT_RGB24, 1024, 1024); c = cairo.Context(s); g = cairo.RadialGradient(512, 420, 20, 512, 512, 740); g.add_color_stop_rgb(0, .04, .21, .25); g.add_color_stop_rgb(1, *FUNDO); c.set_source(g); c.paint(); logo(c, 512, 512, 345); s.write_to_png("logo.png")
     s = cairo.ImageSurface(cairo.FORMAT_RGB24, 2560, 1440); c = cairo.Context(s); g = cairo.LinearGradient(0, 0, 2560, 1440); g.add_color_stop_rgb(0, *FUNDO); g.add_color_stop_rgb(1, *FUNDO2); c.set_source(g); c.paint(); c.set_line_width(3)
     for i in range(15):
-        c.set_source_rgba(*CIANO, .05 + .13 * math.sin(math.pi * i / 14)); e = lambda x: min(1, abs(x - 1280) / 1100) ** 1.5; curva(c, lambda x: 720 + (i - 7) * 22 * (.3 + e(x)) + 190 * e(x) * math.sin(x / 210 + i * .15), 0, 2560); c.stroke()
+        c.set_source_rgba(*CIANO, .05 + .13 * math.sin(math.pi * i / 14)); e = lambda x: min(1, abs(x - 1280) / 1280) ** 1.5; curva(c, lambda x: 720 + (i - 7) * 22 * (.3 + e(x)) + 190 * e(x) * math.sin(x / 210 + i * .15), 0, 2560); c.stroke()
     q = cairo.RadialGradient(1280, 720, 100, 1280, 720, 800); q.add_color_stop_rgba(0, *FUNDO, .96); q.add_color_stop_rgba(.7, *FUNDO, .8); q.add_color_stop_rgba(1, *FUNDO, 0); c.set_source(q); c.paint()
     logo(c, 720, 720, 125); texto(c, "Deep Focus 40", 890, 725, 124, forte=True); texto(c, "Sounds for study, work and concentration", 896, 800, 47, CIANO); s.write_to_png("banner.png")
 if __name__ == "__main__": marcas()
