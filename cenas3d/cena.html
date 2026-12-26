@@ -1,0 +1,31 @@
+<!doctype html><meta charset=utf8><style>*{margin:0}body{background:#000;overflow:hidden}</style>
+<script type=importmap>{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type=module>
+import * as T from 'three';
+const n=new URLSearchParams(location.search).get('c'),L=20,TAU=Math.PI*2,AS=16/9,D=5,tg=Math.tan(15*Math.PI/180);
+const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(1920,1080);document.body.prepend(R.domElement);
+const S=new T.Scene(),C=new T.PerspectiveCamera(2*Math.atan(tg*.978)*180/Math.PI,AS,.1,50),ld=new T.ImageLoader();let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+const pi=await ld.loadAsync(`prof-${n}.png`),cv=document.createElement('canvas');cv.width=1920;cv.height=1080;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(pi,0,0);const pd=cx.getImageData(0,0,1920,1080).data;
+const pr=(u,v)=>pd[(Math.min(1079,Math.max(0,Math.round((1-v)*1079)))*1920+Math.min(1919,Math.max(0,Math.round(u*1919))))*4]/255,Z=p=>-2.6+3.1*p;
+const lug=(u,v,z)=>{const k=(D-z)*tg;return [(u*2-1)*k*AS,(v*2-1)*k,z]};
+// a foto vira relevo: cada ponto fica na sua profundidade real de cena
+const g=new T.PlaneGeometry(1,1,480,270),P=g.attributes.position,V=g.attributes.uv;for(let i=0;i<P.count;i++){const u=V.getX(i),v=V.getY(i);P.setXYZ(i,...lug(u,v,Z(pr(u,v))))}
+const tx=new T.Texture();tx.generateMipmaps=false;tx.minFilter=T.LinearFilter;const U={m:{value:tx},t:{value:0}};
+const base=new T.Mesh(g,new T.ShaderMaterial({uniforms:U,vertexShader:`varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform sampler2D m;varying vec2 u;void main(){gl_FragColor=vec4(texture2D(m,u).rgb,1.);}`}));base.frustumCulled=false;S.add(base);
+// luzes que respiram (u,v,z,raio,cor,forca,ciclos) ; poeira ; nevoa
+const add={transparent:true,depthWrite:false,blending:T.AdditiveBlending},luz=[],E={
+ cafe:{l:[[.471,.955],[.609,.865],[.733,.94],[.791,.852],[.958,.885],[.68,.82],[.826,.812],[.722,.79],[.447,.795],[.182,.863]].map((p,i)=>[...p,.055,[1,.62,.25],.13,1+i%3]),p:[70,.50,1,.25,1,-1.3,.6,[1,.72,.42],.20]},
+ mesa:{l:[[.40,.20+.6,.03],[.47,.78],[.565,.895],[.66,.77],[.735,.78],[.69,.61],[.725,.605],[.54,.61],[.68,.51]].map((p,i)=>[p[0],p[1],.045,i%3?[.45,.75,1]:[1,.62,.35],.10,1+i%3]),p:[60,.72,.97,.42,.86,-.6,.5,[.62,.82,1],.22]},
+ biblioteca:{l:[[.757,.86,.12,[1,.78,.35],.06,1],[.27,.65,.05,[1,.6,.25],.12,2]],p:[150,.60,.86,.36,.84,-1.0,.7,[1,.80,.45],.42]},
+ aviao:{l:[[.74,.60,.16,[.55,.35,.8],.035,1]],p:[34,.45,1,.2,.9,-.4,.6,[.65,.65,1],.13]},
+ riacho:{l:[],p:[40,.2,.75,.45,.85,-1.6,.3,[.75,.9,1],.13],n:[[-2.2,.60,.115],[-1.7,.565,.085],[-1.1,.52,.05]]}}[n];
+for(const [u,v,r,c,f,k] of E.l){const z=Z(pr(u,v))+.03,m=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({...add,uniforms:{t:U.t,c:{value:new T.Vector3(...c)},f:{value:f},k:{value:k},h:{value:rnd()*6}},vertexShader:`varying vec2 u;void main(){u=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform float t,f,k,h;uniform vec3 c;varying vec2 u;void main(){float d=length(u)*2.;gl_FragColor=vec4(c*f*(.55+.45*sin(t*.31415927*k+h))*exp(-d*d*5.)*smoothstep(1.,.6,d),1.);}`}));const e=r*2*2*(D-z)*tg*AS;m.position.set(...lug(u,v,z));m.scale.set(e,e,1);S.add(m)}
+const [N,u0,u1,v0,v1,z0,z1,pc,pf]=E.p,ps=[],pa=new Float32Array(N*3),pt=new Float32Array(N),pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pa,3));pg.setAttribute('b',new T.BufferAttribute(pt,1));
+for(let i=0;i<N;i++)ps.push([u0+rnd()*(u1-u0),v0+rnd()*(v1-v0),z0+rnd()*(z1-z0),rnd()*TAU,rnd()*TAU,.02+rnd()*.05,1+Math.floor(rnd()*2),.35+rnd()*.65]);
+const pp=new T.Points(pg,new T.ShaderMaterial({...add,uniforms:{c:{value:new T.Vector3(...pc)},f:{value:pf}},vertexShader:`attribute float b;varying float k;void main(){k=b;vec4 p=modelViewMatrix*vec4(position,1.);gl_PointSize=(9.+b*9.)/-p.z*2.2;gl_Position=projectionMatrix*p;}`,fragmentShader:`uniform vec3 c;uniform float f;varying float k;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(c*f*k*exp(-d*d*4.)*smoothstep(1.,.7,d),1.);}`}));pp.frustumCulled=false;S.add(pp);
+for(const [z,v,f] of E.n||[]){const h=2*(D-z)*tg,m=new T.Mesh(new T.PlaneGeometry(h*AS*1.1,h*.34),new T.ShaderMaterial({...add,uniforms:{t:U.t,f:{value:f},h:{value:rnd()*9}},vertexShader:`varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform float t,f,h;varying vec2 u;float w(vec2 p){float a=t*.31415927;return .5+.18*sin(p.x*7.+a+h)+.14*sin(p.x*13.-p.y*5.-a*2.+h*2.)+.10*sin(p.x*23.+p.y*9.+a*2.)+.08*sin(p.x*41.-p.y*14.-a*3.+h);}void main(){float y=u.y-.5+.10*sin(u.x*5.+t*.31415927+h);float e=exp(-y*y*26.)*smoothstep(0.,.3,u.x)*smoothstep(1.,.62,u.x)*smoothstep(0.,.18,u.y)*smoothstep(1.,.82,u.y);gl_FragColor=vec4(vec3(.62,.78,.88)*f*w(u*vec2(1.,1.))*e*1.6,1.);}`}));m.position.set(0,(v*2-1)*(D-z)*tg,z);S.add(m)}
+const F=24*L;window.draw=async t=>{const i=Math.round(t*24)%F;tx.image=await ld.loadAsync(`q/${n}/${i}.jpg`);tx.needsUpdate=true;U.t.value=t;const w=TAU*t/L;C.position.set(.058*Math.sin(w),.016*Math.sin(2*w),D-.03+.03*Math.cos(w));C.lookAt(.030*Math.sin(w),.008*Math.sin(2*w),-1.2);
+ ps.forEach((p,k)=>{const q=lug(p[0],p[1],p[2]);pa[k*3]=q[0]+p[5]*Math.sin(w*p[6]+p[3]);pa[k*3+1]=q[1]+p[5]*.8*Math.sin(w+p[4]);pa[k*3+2]=q[2];pt[k]=p[7]*(.55+.45*Math.sin(w*(p[6]+1)+p[4]))});pg.attributes.position.needsUpdate=pg.attributes.b.needsUpdate=true;R.render(S,C);R.getContext().finish()};
+await draw(0);window.ok=1;
+</script>

@@ -52,6 +52,34 @@ def capa(som, saida):
     if " + " in n: texto(c, "+ " + n.split(" + ")[1], 90, 775, 90, larg=980)
     c.set_source_rgb(*k); c.rectangle(90, 860, 640, 130); c.fill(); texto(c, cat.dur(som).upper(), 410, 957, 100, FUNDO, forte=True, al="m", larg=580)
     logo(c, 1735, 165, 100, True); s.write_to_png(saida)
+def nome_capa(som):
+    n = cat.SONS[som][0]
+    if "Pomodoro" in n: return "25 / 5", "POMODORO", ""
+    if " Hz " in n:
+        r = n.split("Hz ")[1].split(" + "); return n.split(" Hz")[0] + " Hz", r[0].upper(), ("+ " + r[1]) if len(r) > 1 else ""
+    a, b = {"cafe": ("COZY", "CAFE"), "cabine": ("PLANE", "CABIN"), "chuva": ("STEADY", "RAIN"), "riacho": ("FOREST", "STREAM")}.get(som, (n.split()[0].upper(), "NOISE")); return a, b, ""
+def capa_3d(som, saida):
+    """Capa chamativa (25/12/2026): cena 3D clara e viva, letras enormes com brilho e faixa com a duracao."""
+    import os, subprocess, cv2, numpy as np
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont
+    aqui = os.path.dirname(os.path.abspath(__file__)); tipo = cat.SONS[som][8]; k = tuple(int(c * 255) for c in COR[tipo]); fonte = os.path.join(aqui, "fontes", "Poppins-Bold.ttf")
+    b = subprocess.run(["ffmpeg", "-v", "error", "-ss", "15", "-i", os.path.join(aqui, "cenas3d", tipo + ".mp4"), "-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "-"], capture_output=True, check=True).stdout
+    f = cv2.imdecode(np.frombuffer(b, np.uint8), 1).astype(np.float32) / 255; f = np.clip(f ** .62 * 1.18, 0, 1)
+    h = cv2.cvtColor(f, cv2.COLOR_BGR2HSV); h[..., 1] = np.clip(h[..., 1] * 1.25, 0, 1); f = cv2.cvtColor(h, cv2.COLOR_HSV2BGR)
+    x = np.arange(W, dtype=np.float32); v = (1 - .74 * np.clip(1 - x / 1350, 0, 1) ** .7)[None, :, None]
+    im = Image.fromarray((np.clip(f * v, 0, 1)[..., ::-1] * 255).astype(np.uint8)).convert("RGBA")
+    def letra(xy, s, tam, cor, larg, brilho=False):
+        q = ImageFont.truetype(fonte, tam)
+        while q.getlength(s) > larg: tam -= 4; q = ImageFont.truetype(fonte, tam)
+        for c, d, e in [((0, 0, 0, 235), 16, 10)] + ([((*cor, 150), 28, 0)] if brilho else []):
+            g = Image.new("RGBA", im.size, (0, 0, 0, 0)); ImageDraw.Draw(g).text(xy, s, font=q, fill=c, anchor="lm", stroke_width=e, stroke_fill=c); im.alpha_composite(g.filter(ImageFilter.GaussianBlur(d)))
+        ImageDraw.Draw(im).text(xy, s, font=q, fill=cor, anchor="lm")
+    a, b, extra = nome_capa(som)
+    letra((66, 210), a, 330, (255, 255, 255), 1130); letra((66, 505), b, 300, k, 1130, True)
+    if extra: letra((74, 720), extra, 120, (255, 255, 255), 1000)
+    s = cat.dur(som).upper(); q = ImageFont.truetype(fonte, 118); d = ImageDraw.Draw(im); d.rounded_rectangle([66, 850, 66 + q.getlength(s) + 70, 1022], radius=22, fill=k); d.text((66 + (q.getlength(s) + 70) / 2, 938), s, font=q, fill=(8, 18, 24), anchor="mm")
+    l = cairo.ImageSurface(cairo.FORMAT_ARGB32, 240, 240); c = cairo.Context(l); logo(c, 120, 120, 78, True); l.flush(); m = Image.frombuffer("RGBA", (240, 240), bytes(l.get_data()), "raw", "BGRA", 0, 1); im.alpha_composite(m, (1670, 10))
+    im.convert("RGB").save(saida)
 def marcas():
     s = cairo.ImageSurface(cairo.FORMAT_RGB24, 1024, 1024); c = cairo.Context(s); g = cairo.RadialGradient(512, 420, 20, 512, 512, 740); g.add_color_stop_rgb(0, .04, .21, .25); g.add_color_stop_rgb(1, *FUNDO); c.set_source(g); c.paint(); logo(c, 512, 512, 345); s.write_to_png("logo.png")
     s = cairo.ImageSurface(cairo.FORMAT_RGB24, 2560, 1440); c = cairo.Context(s); g = cairo.LinearGradient(0, 0, 2560, 1440); g.add_color_stop_rgb(0, *FUNDO); g.add_color_stop_rgb(1, *FUNDO2); c.set_source(g); c.paint(); c.set_line_width(3)

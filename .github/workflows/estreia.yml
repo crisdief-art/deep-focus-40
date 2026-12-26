@@ -17,7 +17,7 @@ jobs:
       - run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg libcairo2 fontconfig
           mkdir -p ~/.fonts && cp fontes/*.ttf ~/.fonts/ && fc-cache -f
-          pip install numpy cairocffi opencv-python-headless google-api-python-client google-auth
+          pip install numpy pillow cairocffi opencv-python-headless google-api-python-client google-auth
           python publicar.py 2>&1 | tee saida.txt; R=${PIPESTATUS[0]}
           echo "::notice::$(grep -E '^(publico|Capa|Playlist|Ja publicado|google\.|googleapiclient\.)' saida.txt | cut -c1-400 | tr '\n' ' ')"; exit $R
         env:
