@@ -2,3 +2,4 @@ __pycache__/
 *.mp4
 *.m4a
 capa.jpg
+!cenas3d/*.mp4
