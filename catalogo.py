@@ -24,9 +24,9 @@ SONS = {
 }
 ESTREIA = ["gama_marrom", "beta_rosa", "alfa_chuva", "marrom", "cafe", "pomodoro", "cabine"]
 ESCALA = [s for s in SONS if s not in ESTREIA] + ESTREIA
-INICIO = dt.date(2026, 12, 28)   # segunda, quarta e sexta
+INICIO = dt.date(2026, 12, 26)   # um video por dia (pedido em 25/12/2026)
 def som_do_dia(dia):
-    d = max(0, (dia - INICIO).days); return ESCALA[(d // 7 * 3 + {0: 0, 1: 0, 2: 1, 3: 1}.get(d % 7, 2)) % len(ESCALA)]
+    return ESCALA[max(0, (dia - INICIO).days) % len(ESCALA)]
 def horas(som): return SONS[som][7]
 def fone(som): return SONS[som][5] is not None
 def dur(som): h = SONS[som][7]; return f"{h} Hour{'s' if h > 1 else ''}"
@@ -43,7 +43,7 @@ def descricao(som):
 
 The picture is a calm, dark scene that barely moves, with a quiet timer showing the minutes left. The sound fades out slowly at the end.
 
-No lyrics. No sudden sounds. Subscribe to Deep Focus 40 for new focus sounds every week.
+No lyrics. No sudden sounds. Subscribe to Deep Focus 40 for new focus sounds every day.
 
 Keep the volume low and comfortable. Results vary from person to person. This is not a medical treatment. The sound is digitally generated.
 
@@ -55,4 +55,4 @@ def playlist(som): return SONS[som][9]
 TEXTO_PL = {G: "40 Hz gamma binaural beats, pure or mixed with noise and rain. Stereo headphones required.", BT: "Beta binaural beats from 14 to 16 Hz. Stereo headphones required.",
   AL: "10 Hz alpha binaural beats for reading and calm focus. Stereo headphones required.", NO: "Brown, pink and white noise to cover distractions.",
   AM: "Steady places and nature sounds with no music and no clear words.", PO: "25 minutes of focus, 5 minutes of rest, four rounds, with a soft bell."}
-def descricao_playlist(som): return TEXTO_PL[playlist(som)] + " New focus sounds every week on Deep Focus 40."
+def descricao_playlist(som): return TEXTO_PL[playlist(som)] + " New focus sounds every day on Deep Focus 40."
