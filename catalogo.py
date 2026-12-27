@@ -36,7 +36,11 @@ EXPRESSOES = ["Locked In", "Deep Work Mode", "Zero Distractions", "Do Not Distur
               "Get It Done", "No Noise. Just Work.", "Full Concentration", "Head Down, Work On", "Brain On", "Unbreakable Focus", "The Focus Bubble", "Finish What Matters", "Silence the Chaos",
               "Focus Mode: ON", "Stay in the Zone", "Start Now, Finish Strong", "Only This Matters", "Clear Head, Clear Work", "Future You Says Thanks", "Deep and Steady", "Make Today Count"]
 def dia_de_video(dia): return dia < dt.date(2026, 12, 28) or (dia - VIRADA).days % 2 == 0
-def som_do_dia(dia): return ANTES[max(dia, min(ANTES))] if dia < dt.date(2026, 12, 28) else ESCALA[(dia - VIRADA).days // 2 % len(ESCALA)] if dia >= VIRADA else "gama_chuva"
+NO_CANAL = ["gama_marrom", "cafe", "gama_puro", "marrom", "gama_chuva", "cabine", "alfa_chuva", "beta_rosa"]   # ja publicados ate 27/12
+def som_do_dia(dia):
+    """Nos dias sem video longo, devolve um som que ja esta no canal (usado pelo Short e pela chamada curta)."""
+    if dia < dt.date(2026, 12, 28): return ANTES[max(dia, min(ANTES))]
+    n = (dia - VIRADA).days // 2; return ESCALA[n % len(ESCALA)] if dia_de_video(dia) else NO_CANAL[(n + 1) % len(NO_CANAL)]
 def expressao(dia): return EXPRESSOES[max(0, (dia - VIRADA).days // 2) % len(EXPRESSOES)]
 def horas(som): return SONS[som][7]
 def fone(som): return SONS[som][5] is not None
