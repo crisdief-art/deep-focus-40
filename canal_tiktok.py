@@ -1,6 +1,6 @@
 """O que muda de um canal para outro na versao do TikTok."""
 import catalogo as cat
-from catalogo import som_do_dia
+from catalogo import som_do_dia, dia_de_video
 CONTA, HORA, IA, FIXO = "deep.focus.40", 9, True, 9500000
 def legenda(som):
     n, _, u, t, *_ = cat.SONS[som]; h = "Stereo headphones required." if cat.fone(som) else "Headphones or speakers."

@@ -3,8 +3,8 @@ import argparse, os, shutil, subprocess, tempfile
 import catalogo as cat, movimento, visual
 from sons import gerar_audio
 from movimento import FPS
-def capa_segura(som, p):
-    try: visual.capa_3d(som, p); print("Capa nova pronta")
+def capa_segura(som, p, expr=""):
+    try: visual.capa_3d(som, p, expr); print("Capa nova pronta")
     except Exception as e: print("Capa nova falhou, usando a anterior:", e); visual.capa(som, p)
 def laco3d(cena, saida):
     """Laco de 20 s feito em Three.js (cenas3d/), a partir da foto realista de cada cena."""
@@ -12,11 +12,11 @@ def laco3d(cena, saida):
     n = subprocess.run(["ffprobe", "-v", "error", "-count_packets", "-show_entries", "stream=nb_read_packets,width,height", "-of", "csv=p=0", arq], capture_output=True, text=True, check=True).stdout.strip()
     if n != f"1920,1080,{FPS * 20}": raise RuntimeError(f"arquivo inesperado: {n}")
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", arq, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "10", "-bf", "0", "-g", str(FPS), saida], check=True)
-def gerar(som, minutos, seed, saida, capa=None):
+def gerar(som, minutos, seed, saida, capa=None, expr=""):
     minutos = minutos or cat.horas(som) * 60; taxa = min(4000, 9_000_000 * 8 // (minutos * 60)); tmp = tempfile.mkdtemp()
     try:
         if capa:
-            p = os.path.join(tmp, "c.png"); capa_segura(som, p); subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", p, "-vf", "scale=1280:720:flags=lanczos", "-q:v", "2", capa], check=True)
+            p = os.path.join(tmp, "c.png"); capa_segura(som, p, expr); subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", p, "-vf", "scale=1280:720:flags=lanczos", "-q:v", "2", capa], check=True)
         _, _, _, _, base, bi, pomo, *_ = cat.SONS[som]; a = os.path.join(tmp, "a.m4a"); gerar_audio(a, minutos * 60, seed, base, bi, pomo)
         cena = cat.SONS[som][8]; laco = os.path.join(tmp, "laco.mkv"); cor = "setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709"
         try: laco3d(cena, laco); print("Cena 3D pronta:", cena)

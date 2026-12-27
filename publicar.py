@@ -47,7 +47,7 @@ def substituir(yt, novo, antigo, som):
         time.sleep(60)
     else: raise SystemExit("O video novo ainda nao terminou de processar. O antigo continua no ar.")
     v = yt.videos().list(part="snippet,status", id=antigo).execute(num_retries=5)["items"][0]
-    if antigo == novo or v["snippet"]["title"] != cat.titulo(som): raise SystemExit("O video antigo nao confere com o som. Nada mudou nele.")
+    if antigo == novo or cat.miolo(som) not in v["snippet"]["title"]: raise SystemExit("O video antigo nao confere com o som. Nada mudou nele.")
     st = {k: v["status"][k] for k in ("embeddable", "license", "publicStatsViewable", "selfDeclaredMadeForKids", "containsSyntheticMedia") if k in v["status"]}
     r = yt.videos().update(part="status", body={"id": antigo, "status": {**st, "privacyStatus": "private"}}).execute(num_retries=5)
     print("Substituido: novo", novo, "publico e processado | antigo", antigo, r["status"]["privacyStatus"])
@@ -57,7 +57,9 @@ def main():
     import configurar, gerar
     modo = os.environ.get("MODO") or "agendado"; agora = dt.datetime.now(dt.timezone(dt.timedelta(hours=-3))); quando = agora.replace(hour=HORA, minute=0, second=0, microsecond=0)
     if quando < agora + dt.timedelta(minutes=45): quando += dt.timedelta(days=1)
-    som = os.environ.get("SOM") or cat.som_do_dia(quando.date()); yt = conectar()
+    if modo == "agendado" and not os.environ.get("SOM") and not cat.dia_de_video(quando.date()):
+        print(f"Hoje nao tem envio: o canal publica a cada 48 horas ({quando:%d/%m} e dia de folga)."); return
+    som = os.environ.get("SOM") or cat.som_do_dia(quando.date()); expr = cat.expressao(quando.date()); yt = conectar()
     try: configurar.preencher(yt)
     except Exception as e: print("Canal nao preenchido:", e)
     if modo == "conferir": return
@@ -69,14 +71,14 @@ def main():
         except Exception as e:
             if "playlistNotFound" not in str(e): raise
             titulos = set()   # canal ainda sem nenhum video
-        if cat.titulo(som) in titulos: print("Ja publicado, nao repito:", cat.titulo(som)); return
-    gerar.gerar(som, 3 if modo == "teste" else 0, quando.date().toordinal() + 9000000 + 1000003 * list(cat.SONS).index(som), "video.mp4", "capa.jpg")
+        if any(cat.miolo(som) in x for x in titulos): print("Ja publicado, nao repito:", cat.titulo(som)); return
+    gerar.gerar(som, 3 if modo == "teste" else 0, quando.date().toordinal() + 9000000 + 1000003 * list(cat.SONS).index(som), "video.mp4", "capa.jpg", expr)
     st = {"privacyStatus": "public" if modo == "publico" else "private", "selfDeclaredMadeForKids": False}
     if modo == "agendado": st["publishAt"] = quando.isoformat()
-    req = yt.videos().insert(part="snippet,status", body={"snippet": {"title": cat.titulo(som), "description": cat.descricao(som), "tags": cat.tags(som), "categoryId": "10", "defaultLanguage": "en"}, "status": st},
+    req = yt.videos().insert(part="snippet,status", body={"snippet": {"title": cat.titulo(som, expr), "description": cat.descricao(som, expr), "tags": cat.tags(som), "categoryId": "10", "defaultLanguage": "en"}, "status": st},
         media_body=MediaFileUpload("video.mp4", mimetype="video/mp4", chunksize=16 << 20, resumable=True)); r = None
     while r is None: _, r = req.next_chunk(num_retries=5)
-    print(modo, "|", cat.titulo(som), "|", quando if modo == "agendado" else "", "https://youtu.be/" + r["id"])
+    print(modo, "|", cat.titulo(som, expr), "|", quando if modo == "agendado" else "", "https://youtu.be/" + r["id"])
     for rot, f in (("Capa", lambda: por_capa(yt, r["id"])), ("Playlist", lambda: modo != "teste" and na_playlist(yt, som, r["id"]))):
         try: f()
         except Exception as e: print(rot, "nao enviada:", e)

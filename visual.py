@@ -58,7 +58,7 @@ def nome_capa(som):
     if " Hz " in n:
         r = n.split("Hz ")[1].split(" + "); return n.split(" Hz")[0] + " Hz", r[0].upper(), ("+ " + r[1]) if len(r) > 1 else ""
     a, b = {"cafe": ("COZY", "CAFE"), "cabine": ("PLANE", "CABIN"), "chuva": ("STEADY", "RAIN"), "riacho": ("FOREST", "STREAM")}.get(som, (n.split()[0].upper(), "NOISE")); return a, b, ""
-def capa_3d(som, saida):
+def capa_3d(som, saida, expr=""):
     """Capa chamativa (25/12/2026): cena 3D clara e viva, letras enormes com brilho e faixa com a duracao."""
     import os, subprocess, cv2, numpy as np
     from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -78,6 +78,7 @@ def capa_3d(som, saida):
     letra((66, 210), a, 330, (255, 255, 255), 1130); letra((66, 505), b, 300, k, 1130, True)
     if extra: letra((74, 720), extra, 120, (255, 255, 255), 1000)
     s = cat.dur(som).upper(); q = ImageFont.truetype(fonte, 118); d = ImageDraw.Draw(im); d.rounded_rectangle([66, 850, 66 + q.getlength(s) + 70, 1022], radius=22, fill=k); d.text((66 + (q.getlength(s) + 70) / 2, 938), s, font=q, fill=(8, 18, 24), anchor="mm")
+    if expr: x0 = 66 + q.getlength(s) + 70 + 55; letra((x0, 938), expr.upper(), 104, (255, 255, 255), W - x0 - 60)   # expressao de efeito do video
     l = cairo.ImageSurface(cairo.FORMAT_ARGB32, 240, 240); c = cairo.Context(l); logo(c, 120, 120, 78, True); l.flush(); m = Image.frombuffer("RGBA", (240, 240), bytes(l.get_data()), "raw", "BGRA", 0, 1); im.alpha_composite(m, (1670, 10))
     im.convert("RGB").save(saida)
 def marcas():

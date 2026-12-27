@@ -21,21 +21,34 @@ SONS = {
  "branco": ("White Noise", "Steady Sound Wall", "Blocking Distractions", "One constant layer of sound to cover the noise around you.", "branco", None, False, 8, "biblioteca", NO),
  "alfa_puro": ("10 Hz Alpha PURE", "Binaural Beats, No Noise", "Calm Focus", "PURE version: only two tones, 10 Hz apart, with nothing else in the mix.", "nada", a10, False, 1, "mesa", AL),
  "riacho": ("Forest Stream", "Running Water, No Birds", "Studying", "Shallow water moving over stones, without birds or music.", "riacho", None, False, 3, "riacho", AM),
+ "gama_riacho": ("40 Hz Gamma + Forest Stream", "Binaural Beats", "Deep Focus", "A 40 Hz binaural beat under shallow running water. No birds, no music.", "riacho", g, False, 3, "riacho", G),
+ "gama_cabine": ("40 Hz Gamma + Airplane Cabin", "Binaural Beats", "Deep Work", "A 40 Hz binaural beat inside the even hum of a long flight.", "cabine", g, False, 3, "aviao", G),
+ "gama_branco": ("40 Hz Gamma + White Noise", "Binaural Beats", "Blocking Distractions", "A 40 Hz binaural beat behind a steady wall of white noise.", "branco", g, False, 2, "biblioteca", G),
+ "gama_cafe": ("40 Hz Gamma + Quiet Cafe", "Binaural Beats", "Studying", "A 40 Hz binaural beat under a soft cafe murmur, with no conversation to follow.", "cafe", g, False, 2, "cafe", G),
 }
-ESTREIA = ["gama_marrom", "beta_rosa", "alfa_chuva", "marrom", "cafe", "pomodoro", "cabine"]
-ESCALA = [s for s in SONS if s not in ESTREIA] + ESTREIA
-INICIO = dt.date(2026, 12, 26)   # um video por dia (pedido em 25/12/2026)
-def som_do_dia(dia):
-    return ESCALA[max(0, (dia - INICIO).days) % len(ESCALA)]
+# Ritmo (27/12/2026): um video a cada 48 horas (YouTube e o longo do TikTok), com 40 Hz em cerca de 4 de cada 7.
+VIRADA = dt.date(2026, 12, 29)
+ESCALA = ["gama_rosa", "pomodoro_marrom", "gama_riacho", "rosa", "gama_cabine", "beta_marrom", "gama_branco", "gama_cafe", "branco", "gama_marrom", "chuva", "gama_puro",
+          "alfa_puro", "gama_chuva", "marrom", "riacho", "gama_cabine", "pomodoro", "gama_riacho", "beta_rosa", "gama_branco", "cabine", "gama_rosa", "alfa_chuva", "gama_cafe", "cafe"]
+ANTES = {dt.date(2026, 12, 26): "gama_puro", dt.date(2026, 12, 27): "gama_chuva"}
+# Expressao de efeito, uma por video (pedido de 27/12/2026): abre o titulo e aparece na capa
+EXPRESSOES = ["Locked In", "Deep Work Mode", "Zero Distractions", "Do Not Disturb", "In the Zone", "One Task. Full Focus.", "Flow State", "Tunnel Vision", "Quiet Mind, Sharp Focus",
+              "Get It Done", "No Noise. Just Work.", "Full Concentration", "Head Down, Work On", "Brain On", "Unbreakable Focus", "The Focus Bubble", "Finish What Matters", "Silence the Chaos",
+              "Focus Mode: ON", "Stay in the Zone", "Start Now, Finish Strong", "Only This Matters", "Clear Head, Clear Work", "Future You Says Thanks", "Deep and Steady", "Make Today Count"]
+def dia_de_video(dia): return dia < dt.date(2026, 12, 28) or (dia - VIRADA).days % 2 == 0
+def som_do_dia(dia): return ANTES[max(dia, min(ANTES))] if dia < dt.date(2026, 12, 28) else ESCALA[(dia - VIRADA).days // 2 % len(ESCALA)] if dia >= VIRADA else "gama_chuva"
+def expressao(dia): return EXPRESSOES[max(0, (dia - VIRADA).days // 2) % len(EXPRESSOES)]
 def horas(som): return SONS[som][7]
 def fone(som): return SONS[som][5] is not None
 def dur(som): h = SONS[som][7]; return f"{h} Hour{'s' if h > 1 else ''}"
-def titulo(som): n, c, u, *_ = SONS[som]; return f"{n} for {u} | {dur(som)} | {c}"[:100] if "Pomodoro" not in n else f"{n} | {dur(som)} {u} | {c}"[:100]
-def descricao(som):
+def miolo(som): n, c, u, *_ = SONS[som]; return f"{n} for {u} | {dur(som)}" if "Pomodoro" not in n else f"{n} | {dur(som)} {u}"
+def titulo(som, expr=""):
+    t = (expr + " | " if expr else "") + miolo(som); c = t + " | " + SONS[som][1]; return c if len(c) <= 100 else t[:100]
+def descricao(som, expr=""):
     n, c, u, t, *_ = SONS[som]; caps = ""
     if SONS[som][6]:
         caps = "\n" + "\n".join(f"{m // 60}:{m % 60:02d}:00 {r}" for i in range(4) for m, r in ((i * 30, f"Focus {i + 1}"), (i * 30 + 25, f"Break {i + 1}"))) + "\n"
-    return f"""{n}. {dur(som)} of steady sound for study, work and concentration.
+    return f"""{expr + chr(10) * 2 if expr else ""}{n}. {dur(som)} of steady sound for study, work and concentration.
 
 {t}
 {caps}
@@ -43,7 +56,7 @@ def descricao(som):
 
 The picture is a calm, dark scene that barely moves, with a quiet timer showing the minutes left. The sound fades out slowly at the end.
 
-No lyrics. No sudden sounds. Subscribe to Deep Focus 40 for new focus sounds every day.
+No lyrics. No sudden sounds. Subscribe to Deep Focus 40 for new focus sounds every other day.
 
 Keep the volume low and comfortable. Results vary from person to person. This is not a medical treatment. The sound is digitally generated.
 
@@ -55,4 +68,4 @@ def playlist(som): return SONS[som][9]
 TEXTO_PL = {G: "40 Hz gamma binaural beats, pure or mixed with noise and rain. Stereo headphones required.", BT: "Beta binaural beats from 14 to 16 Hz. Stereo headphones required.",
   AL: "10 Hz alpha binaural beats for reading and calm focus. Stereo headphones required.", NO: "Brown, pink and white noise to cover distractions.",
   AM: "Steady places and nature sounds with no music and no clear words.", PO: "25 minutes of focus, 5 minutes of rest, four rounds, with a soft bell."}
-def descricao_playlist(som): return TEXTO_PL[playlist(som)] + " New focus sounds every day on Deep Focus 40."
+def descricao_playlist(som): return TEXTO_PL[playlist(som)] + " New focus sounds every other day on Deep Focus 40."
