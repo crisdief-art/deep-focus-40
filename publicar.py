@@ -75,7 +75,7 @@ def main():
     gerar.gerar(som, 3 if modo == "teste" else 0, quando.date().toordinal() + 9000000 + 1000003 * list(cat.SONS).index(som), "video.mp4", "capa.jpg", expr)
     st = {"privacyStatus": "public" if modo == "publico" else "private", "selfDeclaredMadeForKids": False}
     if modo == "agendado": st["publishAt"] = quando.isoformat()
-    req = yt.videos().insert(part="snippet,status", body={"snippet": {"title": cat.titulo(som, expr), "description": cat.descricao(som, expr), "tags": cat.tags(som), "categoryId": "10", "defaultLanguage": "en"}, "status": st},
+    req = yt.videos().insert(part="snippet,status", body={"snippet": {"title": cat.titulo(som, expr), "description": __import__("inscricao").com_link(cat.descricao(som, expr)), "tags": cat.tags(som), "categoryId": "10", "defaultLanguage": "en"}, "status": st},
         media_body=MediaFileUpload("video.mp4", mimetype="video/mp4", chunksize=16 << 20, resumable=True)); r = None
     while r is None: _, r = req.next_chunk(num_retries=5)
     print(modo, "|", cat.titulo(som, expr), "|", quando if modo == "agendado" else "", "https://youtu.be/" + r["id"])
