@@ -32,7 +32,7 @@ def gerar(som, seed, saida, minutos=MIN):
         ff = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-stream_loop", "-1", "-i", p("laco.mkv"), "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{W}x{H}", "-r", "1/60", "-i", "-", "-i", p("a.m4a"),
             "-filter_complex", f"[1:v]scale=out_color_matrix=bt709:out_range=tv,format=yuva420p[p];[0:v][p]overlay=0:0:alpha=premultiplied:eof_action=repeat:format=yuv420,{cor}[v]", "-map", "[v]", "-map", "2:a",
             "-c:v", "libx264", "-preset", "superfast", "-crf", "20", "-maxrate", "3500k", "-bufsize", "7000k", "-r", str(FPS), "-g", str(FPS * 5), "-c:a", "copy", "-t", str(T), "-movflags", "+faststart", saida], stdin=subprocess.PIPE)
-        for m in range(minutos): ff.stdin.write(bytes(painel(som, m, MIN).get_data()))
+        for m in range(minutos): q = painel(som, m, MIN); q.flush(); ff.stdin.write(bytes(q.get_data()))   # q fica viva ate copiar
         ff.stdin.close()
         if ff.wait(): raise SystemExit("Erro no ffmpeg (video)")
         d = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", saida], capture_output=True, text=True, check=True).stdout)
