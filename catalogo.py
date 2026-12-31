@@ -35,11 +35,18 @@ ANTES = {dt.date(2026, 12, 26): "gama_puro", dt.date(2026, 12, 27): "gama_chuva"
 EXPRESSOES = ["Locked In", "Deep Work Mode", "Zero Distractions", "Do Not Disturb", "In the Zone", "One Task. Full Focus.", "Flow State", "Tunnel Vision", "Quiet Mind, Sharp Focus",
               "Get It Done", "No Noise. Just Work.", "Full Concentration", "Head Down, Work On", "Brain On", "Unbreakable Focus", "The Focus Bubble", "Finish What Matters", "Silence the Chaos",
               "Focus Mode: ON", "Stay in the Zone", "Start Now, Finish Strong", "Only This Matters", "Clear Head, Clear Work", "Future You Says Thanks", "Deep and Steady", "Make Today Count"]
-def dia_de_video(dia): return dia < dt.date(2026, 12, 28) or (dia - VIRADA).days % 2 == 0
+SEMANA = dt.date(2027, 1, 4)   # desde aqui: segunda, quarta e sexta = serie Deep Work (deepwork/); domingo = som do canal
+def dia_de_video(dia):
+    if dia >= SEMANA: return dia.weekday() in (0, 2, 4, 6)
+    return dia < dt.date(2026, 12, 28) or (dia - VIRADA).days % 2 == 0
+def ordem_do_som(dia):
+    """Domingos seguem a escala. Se faltar um Deep Work, sai um som de outra parte da escala, para o canal nao ficar vazio."""
+    d = (dia - SEMANA).days; sem, w = d // 7, dia.weekday(); return 3 + sem if w == 6 else 12 + sem * 3 + w // 2
 NO_CANAL = ["gama_marrom", "cafe", "gama_puro", "marrom", "gama_chuva", "cabine", "alfa_chuva", "beta_rosa"]   # ja publicados ate 27/12
 def som_do_dia(dia):
     """Nos dias sem video longo, devolve um som que ja esta no canal (usado pelo Short e pela chamada curta)."""
     if dia < dt.date(2026, 12, 28): return ANTES[max(dia, min(ANTES))]
+    if dia >= SEMANA and dia_de_video(dia): return ESCALA[ordem_do_som(dia) % len(ESCALA)]
     n = (dia - VIRADA).days // 2; return ESCALA[n % len(ESCALA)] if dia_de_video(dia) else NO_CANAL[(n + 1) % len(NO_CANAL)]
 def expressao(dia): return EXPRESSOES[max(0, (dia - VIRADA).days // 2) % len(EXPRESSOES)]
 def horas(som): return SONS[som][7]

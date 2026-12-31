@@ -1,7 +1,7 @@
 """Gera o video e envia ao Deep Focus 40. MODO: conferir (nao envia nada), teste (privado, 3 min), publico (na hora) ou agendado (9:00 de Brasilia)."""
 import datetime as dt, os, time
 import catalogo as cat
-RESERVADOS = {"2027-01-04", "2027-01-06"}   # dias em que a estreia das 9:00 e da serie Deep Work (deepwork.py)
+RESERVADOS = {__import__("json").load(open(f, encoding="utf-8"))["estreia"][:10] for f in __import__("glob").glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "deepwork", "[0-9][0-9].json"))}   # dias das 9:00 que ja sao da serie Deep Work
 CANAL, HORA = "deepfocus40", 9   # CANAL e a trava: nunca publica em outro canal
 def paginas(rec, **kw):
     req = rec.list(maxResults=50, **kw)
@@ -59,7 +59,7 @@ def main():
     modo = os.environ.get("MODO") or "agendado"; agora = dt.datetime.now(dt.timezone(dt.timedelta(hours=-3))); quando = agora.replace(hour=HORA, minute=0, second=0, microsecond=0)
     if quando < agora + dt.timedelta(minutes=45): quando += dt.timedelta(days=1)
     if modo == "agendado" and not os.environ.get("SOM") and not cat.dia_de_video(quando.date()):
-        print(f"Hoje nao tem envio: o canal publica a cada 48 horas ({quando:%d/%m} e dia de folga)."); return
+        print(f"Hoje nao tem envio: {quando:%d/%m} e dia de folga."); return
     if modo == "agendado" and not os.environ.get("SOM") and str(quando.date()) in RESERVADOS: print("Dia reservado para a serie Deep Work: nada a enviar."); return
     som = os.environ.get("SOM") or cat.som_do_dia(quando.date()); expr = cat.expressao(quando.date()); yt = conectar()
     try: configurar.preencher(yt)

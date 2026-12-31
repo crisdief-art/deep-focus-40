@@ -1,0 +1,57 @@
+import asyncio
+from dataclasses import dataclass, field
+@dataclass
+class Session:
+    name: str
+    minutes: int = 120
+    notes: list = field(default_factory=list)
+    def remaining(self, elapsed):
+        return max(0, self.minutes - elapsed)
+async def tick(session, bus):
+    elapsed = 0
+    while session.remaining(elapsed) > 0:
+        await asyncio.sleep(60)
+        elapsed += 1
+        await bus.publish("minute", elapsed)
+        if elapsed % 25 == 0:
+            await bus.publish("breathe", elapsed)
+    return elapsed
+class Queue:
+    def __init__(self, limit=64):
+        self.items = []
+        self.limit = limit
+    def push(self, item, weight=1):
+        if len(self.items) >= self.limit:
+            self.items.pop(0)
+        self.items.append((weight, item))
+        self.items.sort(key=lambda x: -x[0])
+    def next(self):
+        return self.items.pop(0)[1] if self.items else None
+def plan(tasks, hours=2):
+    blocks = []
+    budget = hours * 60
+    for task in sorted(tasks, key=len):
+        size = min(50, budget)
+        if size <= 0:
+            break
+        blocks.append((task, size))
+        budget -= size + 10
+    return blocks
+def smooth(values, window=5):
+    out = []
+    for i in range(len(values)):
+        lo = max(0, i - window + 1)
+        chunk = values[lo:i + 1]
+        out.append(sum(chunk) / len(chunk))
+    return out
+async def main():
+    session = Session("deep work")
+    queue = Queue()
+    for task, size in plan(["draft", "review", "ship"]):
+        queue.push(task, weight=size)
+    current = queue.next()
+    while current:
+        session.notes.append(current)
+        current = queue.next()
+    print(session.remaining(0), "minutes left")
+asyncio.run(main())

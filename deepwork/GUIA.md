@@ -1,0 +1,47 @@
+# Série Deep Work (Deep Focus 40)
+
+Decidida pelo dono (King Bale) em 31/12/2026, com automação total: os vídeos saem sozinhos.
+
+## Ritmo
+- Segunda, quarta e sexta às 9:00 (Brasília), YouTube (2 horas) e TikTok (59 min em pé). Domingo: som do canal, pelo robô.
+- Próximo vídeo = o próximo número, na primeira segunda, quarta ou sexta sem deepwork/NN.json com aquela "estreia".
+- Se faltar um vídeo, o robô publica um som no lugar. O dia só fica reservado quando existe deepwork/NN.json.
+
+## Regras da imagem
+- A janela é a estrela: vista linda em cerca de 70% do quadro, com luzes quentes ao longe. A sala só emoldura.
+- Muita variedade de vista, escritório (rústico-moderno, moderno, clássico, comum) e estilo.
+- Telas sempre em movimento (paisagem filmada, código em inglês, ondas, gráficos), mais de uma nos escritórios modernos.
+- Sempre um cavalo (escultura, quadro ou foto, alternando) e um vasinho com EXATAMENTE três folhas de espada-de-são-jorge.
+- Defeitos que já aconteceram: caneca com duas alças, quatro folhas, marca em monitor ou notebook, teclado embaixo do cronômetro. Corrigir por retoque; só gerar outra imagem se não der.
+- Fogo de lareira: filmagem real do Pexels (13270910). Nada desenhado. Gotas claras no céu parecem neve: manter discretas.
+- Deixar limpo o canto de baixo à esquerda (cronômetro). Capa: "DEEP WORK" fino e espaçado, sem cobrir a vista.
+
+## Regras da música
+- ElevenMusic, 12 faixas instrumentais de 300000 ms, 1 variação cada (1 crédito cada). Nunca Suno. Um ritmo por vídeo.
+- Aprovados, nesta ordem: lo-fi (72 a 82 BPM), jazz suave com escovinha (70 a 84), synth noturno (84 a 94). Deep house recusado: rápido. Não repetir o ritmo do vídeo anterior.
+- Pedir no prompt: batida desde o primeiro segundo, mesmo volume, sem subida, sem queda, sem solo, sem voz, grave equilibrado, nem metálico nem abafado.
+- A 13a faixa é um interlúdio de cerca de 2 min: reaproveitar uma já feita no mesmo ritmo ou usar outra das 12.
+
+## Passo a passo
+1. Trabalhe numa pasta fora do repositório. Imagem: vidiq_image_generate, 16:9 (12 créditos; no máximo 2 por vídeo). Olhe com zoom.
+2. Animação: parta de ferramentas/cena_01_lago.py (água, névoa, céu, lareira filmada, tela com filmagem, carros) ou cena_02_cidade.py (avenida, chuva, três telas). Máscaras e coordenadas são de cada imagem. Laço de 28 s (672 quadros, 24 fps, 1920x1080) sem emenda, crf 17, -bf 0 -g 24. O caminho de movimento.py e os clipes precisam ser ajustados. Clipes: videos.pexels.com/video-files/ID/ID-hd_1920_1080_FPSfps.mp4.
+3. Som: python ambiente.py (chuva ou lareira) e, na pasta com 01.wav a 13.wav e ep.json, python faixas.py v y. Gera audio.m4a (2 h, música + ambiente), tiktok.m4a (59 min, só música, em mono) e faixas.txt. A soma das faixas tem que passar de 7200 s: se "musica ate" for menor, repita uma faixa curta na ordem. Meça: pico abaixo de -1 dBFS e nenhum silêncio.
+4. Capa: capa.py. Confira a legibilidade em tamanho pequeno.
+5. Mídia: ramo novo midia-deepwork-NN só com laco.mp4, capa.jpg, audio.parte00.. e tiktok.parte00.. (split -b 90M -d) e soma.txt (sha256 de audio.m4a, tiktok.m4a, laco.mp4 e capa.jpg). Nunca use push forçado.
+6. deepwork/NN.json: copie o anterior e troque ramo, estreia, painel ("Deep Work Music + Lugar"), cor, titulo ("Expressão | Deep Work Music, estilo e lugar | 2 Hours", até 100), descricao com a lista de faixas, tags (até 500) e tiktok (corte = x inicial de 864 px, pegando vista, cavalo e planta; legenda). Só inglês. Nunca escrever nos textos que foi feito com IA, nem dizer o contrário.
+7. Teste a montagem com 1 minuto (montar e montar_tiktok) e olhe os quadros.
+8. deepwork.txt com "youtube NN" e "tiktok NN", uma por linha, e push. O robô aplica o rótulo de conteúdo alterado no YouTube e a marcação do TikTok (o dono pediu). Leva cerca de 1 hora.
+9. Confira no log "agendado |", "Conferencia: ... rotulo True", "TikTok programado: scheduled" e olhe os quadros dos ramos conferencia-*. Se só uma parte falhou, rode só ela de novo.
+
+## Já usados
+- 01 (04/01/2027): vila no lago ao anoitecer, rústico-moderno, 1 tela, escultura de bronze, lo-fi. "Pull Up a Chair".
+- 02 (06/01/2027): metrópole à noite com chuva, moderno, 3 telas, quadro de cavalo preto, synth noturno. "Own the Night".
+
+## Fila
+- 03 (08/01): vale com neve e chalés iluminados, cabana rústica, 2 telas, foto emoldurada, jazz suave.
+- 04 (11/01): mar batendo na falésia ao pôr do sol com farol, concreto e vidro, 2 telas, escultura branca, lo-fi.
+- 05 (13/01): rua calma de bairro ao amanhecer, escritório comum em casa, notebook, foto pequena, jazz suave.
+- 06 (15/01): jardim com chuva e lanternas, biblioteca clássica, 1 tela, quadro a óleo, lo-fi.
+- 07 (18/01): baía com ponte iluminada e barcos, moderno, 3 telas, escultura preta, synth noturno.
+- 08 (20/01): cidade antiga de telhados com chuva fina, sótão clássico, 1 tela, desenho a carvão, jazz suave.
+Manter pelo menos 4 ideias à frente, sem copiar cenas nem textos de outros canais.
