@@ -1,6 +1,7 @@
 """Gera o video e envia ao Deep Focus 40. MODO: conferir (nao envia nada), teste (privado, 3 min), publico (na hora) ou agendado (9:00 de Brasilia)."""
 import datetime as dt, os, time
 import catalogo as cat
+RESERVADOS = {"2027-01-04"}   # dias em que a estreia das 9:00 e da serie Deep Work (deepwork.py)
 CANAL, HORA = "deepfocus40", 9   # CANAL e a trava: nunca publica em outro canal
 def paginas(rec, **kw):
     req = rec.list(maxResults=50, **kw)
@@ -59,6 +60,7 @@ def main():
     if quando < agora + dt.timedelta(minutes=45): quando += dt.timedelta(days=1)
     if modo == "agendado" and not os.environ.get("SOM") and not cat.dia_de_video(quando.date()):
         print(f"Hoje nao tem envio: o canal publica a cada 48 horas ({quando:%d/%m} e dia de folga)."); return
+    if modo == "agendado" and not os.environ.get("SOM") and str(quando.date()) in RESERVADOS: print("Dia reservado para a serie Deep Work: nada a enviar."); return
     som = os.environ.get("SOM") or cat.som_do_dia(quando.date()); expr = cat.expressao(quando.date()); yt = conectar()
     try: configurar.preencher(yt)
     except Exception as e: print("Canal nao preenchido:", e)
