@@ -49,7 +49,9 @@ def situacao(yt, vid):
 def rotulo(yt, vid):
     a = yt.videos().list(part="status", id=vid).execute()["items"][0]["status"]
     st = {k: a[k] for k in ("privacyStatus", "publishAt", "license", "embeddable", "publicStatsViewable", "selfDeclaredMadeForKids") if k in a}
-    yt.videos().update(part="status", body={"id": vid, "status": {**st, "containsSyntheticMedia": True}}).execute(num_retries=5); situacao(yt, vid)
+    r = yt.videos().update(part="status", body={"id": vid, "status": {**st, "containsSyntheticMedia": True}}).execute(num_retries=5)
+    print("Resposta do YouTube ao rotulo:", r.get("status"), flush=True); __import__("time").sleep(20)
+    print("Lido depois:", yt.videos().list(part="status", id=vid).execute()["items"][0]["status"], flush=True); situacao(yt, vid)
 def youtube(yt, publicar, ep, num):
     from inscricao import com_link; from googleapiclient.http import MediaFileUpload
     t, quando = ep["titulo"], dt.datetime.fromisoformat(ep["estreia"]).replace(tzinfo=BRT)

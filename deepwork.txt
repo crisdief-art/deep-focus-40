@@ -1,4 +1,2 @@
 rotulo 01
-tiktok 01
-youtube 02
-tiktok 02
+rotulo 02
