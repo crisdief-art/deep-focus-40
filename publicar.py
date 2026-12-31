@@ -1,7 +1,7 @@
 """Gera o video e envia ao Deep Focus 40. MODO: conferir (nao envia nada), teste (privado, 3 min), publico (na hora) ou agendado (9:00 de Brasilia)."""
 import datetime as dt, os, time
 import catalogo as cat
-RESERVADOS = {"2027-01-04"}   # dias em que a estreia das 9:00 e da serie Deep Work (deepwork.py)
+RESERVADOS = {"2027-01-04", "2027-01-06"}   # dias em que a estreia das 9:00 e da serie Deep Work (deepwork.py)
 CANAL, HORA = "deepfocus40", 9   # CANAL e a trava: nunca publica em outro canal
 def paginas(rec, **kw):
     req = rec.list(maxResults=50, **kw)

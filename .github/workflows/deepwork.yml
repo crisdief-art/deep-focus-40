@@ -2,7 +2,7 @@ name: deepwork
 on:
   push: {branches: [main], paths: [deepwork.txt]}
   workflow_dispatch:
-permissions: {contents: read}
+permissions: {contents: write}
 concurrency: deepwork
 jobs:
   deepwork:
@@ -11,17 +11,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg libcairo2 fontconfig
+          sudo apt-get update && sudo apt-get install -y ffmpeg libcairo2 fontconfig fonts-dejavu-core
           mkdir -p ~/.fonts && cp fontes/*.ttf ~/.fonts/ && fc-cache -f
           pip install numpy pillow cairocffi opencv-python-headless google-api-python-client google-auth
-          git clone -q --depth 1 -b "$(python deepwork.py ramo)" "https://github.com/$GITHUB_REPOSITORY" midia
-          cat midia/audio.parte* > midia/audio.m4a && (cd midia && sha256sum -c soma.txt)
           python -u -X faulthandler deepwork.py 2>&1 | tee saida.txt; R=${PIPESTATUS[0]}
-          echo "::notice::$(tail -6 saida.txt | tr '\n' ' ')"; exit $R
+          echo "::notice::$(tail -14 saida.txt | tr '\n' ' ')"; exit $R
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: {name: quadros, path: "quadro*.jpg", if-no-files-found: ignore}
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          GH_TOKEN: ${{ github.token }}

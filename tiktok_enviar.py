@@ -23,6 +23,7 @@ def main():
     if modo == "conferir" or (modo == "ligado" and evento == "push"): conta(); print("Ligado: o proximo sai no horario." if modo == "ligado" else "Conferido, nada publicado."); return
     agora = dt.datetime.now(BRT); quando = agora.replace(hour=HORA, minute=0, second=0, microsecond=0); som = som_do_dia(agora.date())
     if modo == "ligado" and not dia_de_video(agora.date()): print("Hoje nao tem video longo: sai a cada 48 horas."); return
+    if modo == "ligado" and str(agora.date()) in __import__("publicar").RESERVADOS: print("Dia da serie Deep Work: o video ja foi programado por ela."); return
     if modo == "ligado": cid = conta()
     elif modo != "teste": raise SystemExit("Modo desconhecido: " + modo)
     arq = f"{CONTA.replace('.', '-')}-{agora:%Y%m%d}.mp4"; tiktok.gerar(som, agora.date().toordinal() + FIXO, arq); tam = os.path.getsize(arq)
