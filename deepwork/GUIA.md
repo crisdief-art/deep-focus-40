@@ -16,6 +16,13 @@ Decidida pelo dono (King Bale) em 31/12/2026, com automação total: os vídeos 
 - Fogo de lareira: filmagem real do Pexels (13270910). Nada desenhado. Gotas claras no céu parecem neve: manter discretas.
 - Deixar limpo o canto de baixo à esquerda (cronômetro). Capa: "DEEP WORK" fino e espaçado, sem cobrir a vista.
 
+### Realismo (pedido do dono em 31/12/2026, vale para vídeos, capas e chamadas)
+- Tem que parecer foto ou filmagem de verdade. Nada com cara de pintura, desenho, jogo ou render.
+- No pedido da imagem: fotografia de interiores feita com câmera comum, luz natural do lugar, cores contidas, contraste normal, grão leve, madeira, vidro e tecido com textura e pequenas imperfeições, objetos em tamanho real. Pedir sem HDR, sem saturação forte, sem brilho plástico, sem céu exagerado e sem luzes demais.
+- Vista: um lugar que poderia existir, com perspectiva, reflexos e sombras coerentes. Se houver no Pexels uma filmagem real, com câmera parada e uso livre, que combine com a cena, prefira usá-la na janela.
+- Cavalo: escultura, quadro ou foto com acabamento de objeto real.
+- Antes de animar, olhe a imagem inteira e com zoom e pergunte: passaria por foto? Se não, acerte cor e contraste; se ainda assim não passar, use a segunda tentativa. Se nenhuma servir, não publique.
+
 ## Regras da música
 - ElevenMusic, 12 faixas instrumentais de 300000 ms, 1 variação cada (1 crédito cada). Nunca Suno. Um ritmo por vídeo.
 - Aprovados, nesta ordem: lo-fi (72 a 82 BPM), jazz suave com escovinha (70 a 84), synth noturno (84 a 94). Deep house recusado: rápido. Não repetir o ritmo do vídeo anterior.
