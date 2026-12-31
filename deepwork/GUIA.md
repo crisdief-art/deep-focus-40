@@ -31,7 +31,7 @@ Decidida pelo dono (King Bale) em 31/12/2026, com automação total: os vídeos 
 6. deepwork/NN.json: copie o anterior e troque ramo, estreia, painel ("Deep Work Music + Lugar"), cor, titulo ("Expressão | Deep Work Music, estilo e lugar | 2 Hours", até 100), descricao com a lista de faixas, tags (até 500) e tiktok (corte = x inicial de 864 px, pegando vista, cavalo e planta; legenda). Só inglês. Nunca escrever nos textos que foi feito com IA, nem dizer o contrário.
 7. Teste a montagem com 1 minuto (montar e montar_tiktok) e olhe os quadros.
 8. deepwork.txt com "youtube NN" e "tiktok NN", uma por linha, e push. O robô aplica o rótulo de conteúdo alterado no YouTube e a marcação do TikTok (o dono pediu). Leva cerca de 1 hora.
-9. Confira no log "agendado |", "Conferencia: ... rotulo True", "TikTok programado: scheduled" e olhe os quadros dos ramos conferencia-*. Se só uma parte falhou, rode só ela de novo.
+9. Confira no log "agendado |", "Resposta do YouTube ao rotulo: ... 'containsSyntheticMedia': True" (a linha "Conferencia" mostra "rotulo None" mesmo quando o YouTube aceitou: nao e falha, nao reenviar), "TikTok programado: scheduled" e olhe os quadros dos ramos conferencia-*. Se só uma parte falhou, rode só ela de novo.
 
 ## Já usados
 - 01 (04/01/2027): vila no lago ao anoitecer, rústico-moderno, 1 tela, escultura de bronze, lo-fi. "Pull Up a Chair".

@@ -68,7 +68,7 @@ def youtube(yt, publicar, ep, num):
         p = next((p["id"] for p in publicar.paginas(yt.playlists(), part="snippet", mine=True) if p["snippet"]["title"] == ep["playlist"]), None)
         if not p: p = yt.playlists().insert(part="snippet,status", body={"snippet": {"title": ep["playlist"], "defaultLanguage": "en", "description": ep["playlist_texto"]}, "status": {"privacyStatus": "public"}}).execute()["id"]; __import__("time").sleep(15)
         yt.playlistItems().insert(part="snippet", body={"snippet": {"playlistId": p, "resourceId": {"kind": "youtube#video", "videoId": vid}}}).execute(num_retries=5); print("Playlist:", ep["playlist"])
-    for rot, f in (("Capa", lambda: publicar.por_capa(yt, vid)), ("Playlist", lista), ("Conferencia", lambda: situacao(yt, vid))):
+    for rot, f in (("Capa", lambda: publicar.por_capa(yt, vid)), ("Playlist", lista), ("Rotulo", lambda: rotulo(yt, vid))):
         try: f()
         except Exception as e: print(rot, "falhou:", e)
 def montar_tiktok(ep, saida, minutos=None):
