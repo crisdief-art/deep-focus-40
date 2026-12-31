@@ -38,6 +38,9 @@ def painel(som, minuto, total):
     texto(c, num, x, y + 12, 50, a=.94, al="m", forte=True); texto(c, "min" if ":" not in num else "left", x, y + 40, 20, a=.7, al="m")
     texto(c, cat.SONS[som][0], 268, 154, 38, a=.94, forte=True, larg=860); texto(c, rot, 268, 198, 28, k, .9)
     return s
+def painel_bytes(som, minuto, total):
+    """Pixels do painel. Guarda a imagem viva ate copiar: sem isso o robo podia cair no meio (31/12/2026)."""
+    s = painel(som, minuto, total); s.flush(); b = bytes(s.get_data()); s.finish(); return b
 def capa(som, saida):
     import cv2, movimento, numpy as np
     n = cat.SONS[som][0]; tipo = cat.SONS[som][8]; k = COR[tipo]; f = movimento.foto(tipo).astype(np.float32) / 255

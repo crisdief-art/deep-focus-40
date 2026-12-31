@@ -16,7 +16,7 @@ jobs:
           pip install numpy pillow cairocffi opencv-python-headless google-api-python-client google-auth
           git clone -q --depth 1 -b "$(python deepwork.py ramo)" "https://github.com/$GITHUB_REPOSITORY" midia
           cat midia/audio.parte* > midia/audio.m4a && (cd midia && sha256sum -c soma.txt)
-          python deepwork.py 2>&1 | tee saida.txt; R=${PIPESTATUS[0]}
+          python -u -X faulthandler deepwork.py 2>&1 | tee saida.txt; R=${PIPESTATUS[0]}
           echo "::notice::$(tail -6 saida.txt | tr '\n' ' ')"; exit $R
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}

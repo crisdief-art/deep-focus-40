@@ -10,10 +10,11 @@ def montar(ep, saida):
     mi = ep["minutos"]; visual.COR["dw"] = tuple(ep["cor"]); cat.SONS["dw"] = (ep["painel"], "", ep["uso"], "", "", None, False, mi / 60, "dw", "")
     if not sonda("midia/laco.mp4", "-show_entries", "stream=width,height").startswith("1920,1080"): raise SystemExit("Cena com tamanho errado.")
     if abs(float(sonda("midia/audio.m4a", "-show_entries", "format=duration")) - mi * 60) > 1: raise SystemExit("Audio com duracao errada.")
+    paineis = [visual.painel_bytes("dw", m, mi) for m in range(mi)]; print("Paineis prontos:", len(paineis), flush=True)
     ff = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-stream_loop", "-1", "-i", "midia/laco.mp4", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{visual.PW}x{visual.PH}", "-r", "1/60", "-i", "-", "-i", "midia/audio.m4a",
         "-filter_complex", f"[1:v]scale=out_color_matrix=bt709:out_range=tv,format=yuva420p[p];[0:v][p]overlay={visual.PX}:{visual.PY}:alpha=premultiplied:eof_action=repeat:format=yuv420,{COR}[v]", "-map", "[v]", "-map", "2:a",
         "-c:v", "libx264", "-preset", "superfast", "-crf", "20", "-maxrate", "7000k", "-bufsize", "14000k", "-r", str(FPS), "-g", str(FPS * 5), "-c:a", "copy", "-t", str(mi * 60), "-movflags", "+faststart", saida], stdin=subprocess.PIPE)
-    for m in range(mi): ff.stdin.write(bytes(visual.painel("dw", m, mi).get_data()))
+    for b in paineis: ff.stdin.write(b)
     ff.stdin.close()
     if ff.wait(): raise SystemExit("Erro no ffmpeg (video)")
     d = float(sonda(saida, "-show_entries", "format=duration"))
