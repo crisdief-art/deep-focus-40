@@ -32,5 +32,19 @@
  "tiktok": {
   "corte": 1056,
   "legenda": "Own the night. One hour of dark synth above a rainy city.\n\nSlow beats, warm pads, rain on the glass. No vocals, no drops. Pick one task and stay with it.\n\nSave it for your next late session.\n\nThe 2-hour version is on YouTube: Deep Focus 40\n\n#deepwork #synth #focusmusic #coding #nightvibes"
+ },
+ "chamada": {
+  "ganchos": [
+   "Late shift, best view",
+   "Rain out, focus in"
+  ],
+  "trecho": [
+   60,
+   900
+  ],
+  "x": [
+   900,
+   850
+  ]
  }
 }

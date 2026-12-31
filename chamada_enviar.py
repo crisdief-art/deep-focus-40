@@ -20,14 +20,19 @@ def main():
     agora = dt.datetime.now(BRT); dia = agora.date(); final = "tiktok" if dia_de_video(dia) else "youtube"   # convite para o perfil so no dia em que o longo sai
     if turno and turno != final: print("Hoje o convite e do outro horario:", final); return
     if final == "tiktok" and not longo_no_ar(dia): print("O video longo de hoje ainda nao esta no TikTok: o convite vai para o YouTube."); final = "youtube"
-    som = som_do_dia(dia); arq = f"chamada-{CONTA.replace('.', '-')}-{dia:%Y%m%d}.mp4"; chamada.gerar(som, dia.toordinal() + FIXO, final, arq, expr(dia))
+    som = som_do_dia(dia); arq = f"chamada-{CONTA.replace('.', '-')}-{dia:%Y%m%d}.mp4"; texto = None
+    import deepwork_chamada as dc; ep = dc.episodio(dia)   # segunda e quarta: chamada da serie Deep Work
+    if ep:
+        try: final, texto = dc.curto(ep, dia, chamar, arq); som = "Deep Work " + ep["num"]
+        except Exception as e: print("Chamada Deep Work nao saiu, vai o som do dia:", type(e).__name__, e)
+    if not texto: chamada.gerar(som, dia.toordinal() + FIXO, final, arq, expr(dia))
     rodar = lambda *a, **k: subprocess.run(["gh", *a], check=k.get("check", True), capture_output=True, text=True)
     if rodar("release", "view", "tiktok", check=False).returncode: rodar("release", "create", "tiktok", "--title", "Versoes para o TikTok", "--notes", "Arquivos do robo")
     rodar("release", "upload", "tiktok", arq, "--clobber"); url = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/tiktok/{arq}"
     if modo == "teste": print("Teste pronto, nada publicado:", som, final, url); return
     hora = HORAS[turno or final]; quando = agora.replace(hour=hora, minute=0, second=0, microsecond=0)
-    corpo = {"content": legenda(som, final, dia)[:2200], "externalId": arq[:-4], "mediaItems": [{"type": "video", "url": url, "mimeType": "video/mp4"}],
-        "platforms": [{"platform": "tiktok", "accountId": cid, "platformOptions": {"privacyLevel": "PUBLIC_TO_EVERYONE", "allowComment": True, "allowDuet": False, "allowStitch": False, "contentPreviewConfirmed": True, "expressConsentGiven": True, "videoMadeWithAi": IA}}]}
+    corpo = {"content": (texto or legenda(som, final, dia))[:2200], "externalId": arq[:-4], "mediaItems": [{"type": "video", "url": url, "mimeType": "video/mp4"}],
+        "platforms": [{"platform": "tiktok", "accountId": cid, "platformOptions": {"privacyLevel": "PUBLIC_TO_EVERYONE", "allowComment": True, "allowDuet": False, "allowStitch": False, "contentPreviewConfirmed": True, "expressConsentGiven": True, "videoMadeWithAi": IA or bool(texto)}}]}
     if quando > dt.datetime.now(BRT) + dt.timedelta(minutes=5): corpo["scheduledFor"] = quando.isoformat()
     else: corpo["publishNow"] = True
     r = chamar("POST", "/posts", corpo, arq[:-4]); r = r.get("data", r); print("Enviada:", som, final, r.get("status"), r.get("scheduledFor"), r.get("id"))

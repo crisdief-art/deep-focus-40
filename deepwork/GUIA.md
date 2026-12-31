@@ -33,6 +33,11 @@ Decidida pelo dono (King Bale) em 31/12/2026, com automação total: os vídeos 
 8. deepwork.txt com "youtube NN" e "tiktok NN", uma por linha, e push. O robô aplica o rótulo de conteúdo alterado no YouTube e a marcação do TikTok (o dono pediu). Leva cerca de 1 hora.
 9. Confira no log "agendado |", "Resposta do YouTube ao rotulo: ... 'containsSyntheticMedia': True" (a linha "Conferencia" mostra "rotulo None" mesmo quando o YouTube aceitou: nao e falha, nao reenviar), "TikTok programado: scheduled" e olhe os quadros dos ramos conferencia-*. Se só uma parte falhou, rode só ela de novo.
 
+## Chamadas (2 por semana, pedido de 31/12/2026)
+- Segunda e quarta, o Short das 14:00 e o curto das 18:00 no TikTok mostram o episódio do dia (deepwork_chamada.py), no lugar da chamada do som. Sai sozinho, sem crédito. Se falhar, sai a do som.
+- Nos episódios de segunda e quarta, ponha em NN.json o campo "chamada": "ganchos" (duas frases de até 22 letras, diferentes entre si, do título e das anteriores), "trecho" (segundo onde começa a música no YouTube e no TikTok, em faixas diferentes, com a batida já andando) e "x" (posição inicial da câmera, 0 a 912: no Short ela anda para a direita, no TikTok para a esquerda; o cavalo tem que aparecer nos dois).
+- Confira antes: python deepwork_chamada.py NN PASTA_DA_MIDIA (pasta com laco.mp4, audio.m4a e tiktok.m4a) e olhe os quadros. Não guarde os mp4 no repositório.
+
 ## Já usados
 - 01 (04/01/2027): vila no lago ao anoitecer, rústico-moderno, 1 tela, escultura de bronze, lo-fi. "Pull Up a Chair".
 - 02 (06/01/2027): metrópole à noite com chuva, moderno, 3 telas, quadro de cavalo preto, synth noturno. "Own the Night".
