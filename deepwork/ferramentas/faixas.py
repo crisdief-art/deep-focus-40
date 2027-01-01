@@ -3,7 +3,7 @@ from scipy.ndimage import gaussian_filter1d as g
 from scipy.signal import butter,sosfilt
 S=48000; C=json.load(open('ep.json')); N=['']+C['nomes']; O=C['ordem']
 def le(f): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-f','f32le','-ar','48000','-ac','2','-'],capture_output=True,check=True).stdout,np.float32).reshape(-1,2)
-T={}
+T={}; KW=np.array([[1.53512485958697,-2.69169618940638,1.19839281085285,1,-1.69065929318241,.73248077421585],[1,-2,1,1,-1.99004745483398,.99007225036621]])
 for i in range(1,14):
     x=le(f'{i:02d}.wav').astype(np.float64); n=len(x); k=n//S
     f=abs(np.fft.rfft(x[40*S:70*S].mean(1)))**2; q=np.fft.rfftfreq(30*S,1/S); lo=f[q<150].sum()/f.sum()*100
@@ -12,8 +12,11 @@ for i in range(1,14):
     r=np.array([np.sqrt((x[j*S:(j+1)*S]**2).mean())+1e-5 for j in range(k)]); d=20*np.log10(r); w=np.where(d>-38)[0]; e=int(w[-1])+1; ini=int(w[0]); bruto=[round(float(20*np.log10(np.sqrt((r[a:a+30]**2).mean())))) for a in range(0,k-1,30)]
     G=np.clip(-19.5-g(d,3.5,mode='nearest'),-8,9.5)*.88; G[max(0,e-7):]=G[max(0,e-8)]
     T[i]=(x*10**(np.interp(np.arange(n)/S,np.arange(k)+.5,G)/20)[:,None])[ini*S:e*S].astype(np.float32)
-    B=[20*np.log10(np.sqrt((T[i][a:a+30*S]**2).mean())) for a in range(0,len(T[i])-20*S,30*S)]
-    if 'v' in sys.argv: print(i,N[i],'dur',e-ini,'grave %.0f'%lo,'bruto',bruto,'nivel %.1f a %.1f'%(min(B),max(B)),flush=True)
+    # segundo passe: volume percebido (peso K, como no LUFS) igual em todas as faixas e sem subida dentro delas
+    z=sosfilt(KW,T[i].astype(np.float64),axis=0); k2=len(z)//S; lk=np.array([10*np.log10((z[j*S:(j+1)*S]**2).mean()*2+1e-9)-.691 for j in range(k2)]); med=10*np.log10(np.mean(10**(lk/10)))
+    g2=np.clip(-19-med,-7,7)+np.clip(med-g(lk,8,mode='nearest'),-3,3)*.75; T[i]=(T[i]*10**(np.interp(np.arange(len(T[i]))/S,np.arange(k2)+.5,g2)/20)[:,None]).astype(np.float32)
+    Q=sosfilt(KW,T[i],axis=0); B=[10*np.log10((Q[a:a+30*S]**2).mean()*2)-.691 for a in range(0,len(T[i])-20*S,30*S)]
+    if 'v' in sys.argv: print(i,N[i],'dur',e-ini,'grave %.0f'%lo,'bruto',bruto,'LUFS %.1f a %.1f'%(min(B),max(B)),flush=True)
 F=3*S; w=np.sin(np.linspace(0,np.pi/2,F))[:,None].astype(np.float32); h=lambda s:f'{s//3600}:{s//60%60:02d}:{s%60:02d}'
 def junta(ordem,seg):
     tot=seg*S; out=np.zeros((tot,2),np.float32); p=0; L=[]
