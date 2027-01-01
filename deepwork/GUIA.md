@@ -52,6 +52,14 @@ Decidida pelo dono (King Bale) em 31/12/2026, com automação total: os vídeos 
 8. deepwork.txt com "youtube NN" e "tiktok NN", uma por linha, e push. O robô aplica o rótulo de conteúdo alterado no YouTube e a marcação do TikTok (o dono pediu). Leva cerca de 1 hora.
 9. Confira no log "agendado |", "Resposta do YouTube ao rotulo: ... 'containsSyntheticMedia': True" (a linha "Conferencia" mostra "rotulo None" mesmo quando o YouTube aceitou: nao e falha, nao reenviar), "TikTok programado: scheduled" e olhe os quadros dos ramos conferencia-*. Se só uma parte falhou, rode só ela de novo.
 
+## Aprendido no 03 (noite azul)
+- Parta de ferramentas/cena_03_temporal.py: nuvens que andam sem levar as gotas do vidro, relâmpago dentro das nuvens (pulso), chuva forte, água escorrendo que entorta a vista, luzes variando, avenida, código no notebook, gato respirando e fumaça. Máscaras na escala da imagem de 2000 px (K = .96). Tudo em float32: um mapa float64 no cv2.remap estraga a imagem.
+- Fumaça do café: python vapor.py vapor.npy SEMENTE (simulação de fluido, 1 min, laço sem emenda). Troque a semente a cada episódio.
+- A imagem costuma vir com folhas a mais e o cavalo com pata a mais: conte com zoom. retoque_03.py corrige copiando um trecho vizinho, sem gastar crédito.
+- Raio desenhado na imagem fica parado: apague e deixe só o clarão animado.
+- faixas.py agora iguala o volume percebido (LUFS) entre as faixas. Links de download: peça get_download_links com _save_result_to_file e leia o arquivo no curl.
+- O ffmpeg deste ambiente pode trocar o preset e deixar o laço maior: cada arquivo do ramo tem que ficar abaixo de 100 MB.
+
 ## Chamadas (2 por semana, pedido de 31/12/2026)
 - Segunda e quarta, o Short das 14:00 e o curto das 18:00 no TikTok mostram o episódio do dia (deepwork_chamada.py), no lugar da chamada do som. Sai sozinho, sem crédito. Se falhar, sai a do som.
 - Nos episódios de segunda e quarta, ponha em NN.json o campo "chamada": "ganchos" (duas frases de até 22 letras, diferentes entre si, do título e das anteriores), "trecho" (segundo onde começa a música no YouTube e no TikTok, em faixas diferentes, com a batida já andando) e "x" (posição inicial da câmera, 0 a 912: no Short ela anda para a direita, no TikTok para a esquerda; o cavalo tem que aparecer nos dois).
@@ -60,14 +68,15 @@ Decidida pelo dono (King Bale) em 31/12/2026, com automação total: os vídeos 
 ## Já usados
 - 01 (04/01/2027): vila no lago ao anoitecer, rústico-moderno, 1 tela, escultura de bronze, lo-fi. "Pull Up a Chair".
 - 02 (06/01/2027): metrópole à noite com chuva, moderno, 3 telas, quadro de cavalo preto, synth noturno. "Own the Night".
+- 03 (08/01/2027): temporal na metrópole, noite azul, apartamento alto, sofá com gato preto, notebook, cavalo de bronze, jazz suave. "Let It Storm".
 
 ## Fila
 Todas no visual "noite azul".
-- 03 (08/01): TEMPORAL na metrópole, apartamento alto, sofá, notebook, xícara com vapor, gato preto; escultura de cavalo em silhueta; jazz suave.
 - 04 (11/01): NUBLADO no centro da cidade, nuvens baixas entre os prédios, escritório moderno, 2 telas, escultura branca, lo-fi.
 - 05 (13/01): NEVASCA na cidade, loft de tijolos com janela enorme, notebook, foto emoldurada, gato, jazz suave.
 - 06 (15/01): CHUVA FINA em cidade antiga de telhados, biblioteca clássica, 1 tela, quadro a óleo, lo-fi.
 - 07 (18/01): NEBLINA na metrópole à beira de um rio com ponte iluminada, escritório de canto, 3 telas, escultura preta, synth noturno.
 - 08 (20/01): NEVE CALMA em rua de prédios baixos, apartamento comum, notebook, desenho a carvão, gato, jazz suave.
+- 09 (22/01): TEMPORAL ao longe, com a cidade seca, visto de um estúdio de cobertura com mezanino, 2 telas, relevo de cavalo em pedra, lo-fi.
 - Reserva: vale com neve e chalés iluminados; costa com farol e mar agitado.
 Manter pelo menos 4 ideias à frente, sem copiar cenas nem textos de outros canais.
