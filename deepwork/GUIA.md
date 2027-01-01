@@ -30,6 +30,8 @@ Decidida pelo dono (King Bale) em 31/12/2026, com automação total: os vídeos 
 - Primeiro plano: mesa com notebook aberto (código em inglês em movimento, sem marca), xícara com vapor, sofá ou poltrona baixa, planta. Um gato preto deitado, de costas, em parte dos episódios.
 - Continuam obrigatórios: o cavalo e o vasinho com EXATAMENTE três folhas, visíveis mesmo no escuro (recorte contra a janela ou reflexo azul).
 - Movimento: vapor, código, luzes da cidade, nuvens lentas e relâmpago suave, que cresce e apaga devagar, 1 ou 2 por laço de 28 s. Nunca piscar rápido nem clarear a tela toda. Sem som de trovão forte.
+- Climas (pedido do dono em 31/12/2026): a maioria dos episódios é DENTRO DA CIDADE, com prédios próximos e ao longe, e o clima muda a cada vídeo, sem repetir o do anterior: nublado (nuvens baixas passando entre os prédios, sem chuva nem relâmpago), temporal (chuva forte, água escorrendo no vidro, relâmpago suave), nevasca (neve densa levada pelo vento, telhados brancos, luzes abafadas), chuva fina, neblina, neve calma. Relâmpago só no temporal ou em tempestade ao longe.
+- O som ambiente combina com o clima: chuva no temporal; só vento na nevasca e na neve, NUNCA som de água; quase silêncio no nublado e na neblina. Na nevasca a neve deve ser claramente vista; a regra das gotas discretas vale só para chuva.
 - É referência de estilo, não para copiar: imagem sempre original, com prédios, sala, ângulo e objetos próprios. A variedade vem da vista, da sala, do cavalo e do ritmo.
 
 ## Regras da música
@@ -60,10 +62,11 @@ Decidida pelo dono (King Bale) em 31/12/2026, com automação total: os vídeos 
 
 ## Fila
 Todas no visual "noite azul".
-- 03 (08/01): metrópole vista de um apartamento alto, tempestade ao longe, sofá, notebook, xícara com vapor, gato preto; escultura de cavalo em silhueta; jazz suave.
-- 04 (11/01): baía com ponte iluminada e barcos, concreto e vidro, 2 telas, escultura branca, lo-fi.
-- 05 (13/01): vale com neve e chalés iluminados, cabana com parede de vidro, notebook, foto emoldurada, gato, jazz suave.
-- 06 (15/01): cidade antiga de telhados com chuva fina, biblioteca clássica com janela alta, 1 tela, quadro a óleo, lo-fi.
-- 07 (18/01): metrópole à beira de um rio, escritório moderno de canto, 3 telas, escultura preta, synth noturno.
-- 08 (20/01): costa com farol e mar agitado, sala de vidro na falésia, notebook, desenho a carvão, gato, jazz suave.
+- 03 (08/01): TEMPORAL na metrópole, apartamento alto, sofá, notebook, xícara com vapor, gato preto; escultura de cavalo em silhueta; jazz suave.
+- 04 (11/01): NUBLADO no centro da cidade, nuvens baixas entre os prédios, escritório moderno, 2 telas, escultura branca, lo-fi.
+- 05 (13/01): NEVASCA na cidade, loft de tijolos com janela enorme, notebook, foto emoldurada, gato, jazz suave.
+- 06 (15/01): CHUVA FINA em cidade antiga de telhados, biblioteca clássica, 1 tela, quadro a óleo, lo-fi.
+- 07 (18/01): NEBLINA na metrópole à beira de um rio com ponte iluminada, escritório de canto, 3 telas, escultura preta, synth noturno.
+- 08 (20/01): NEVE CALMA em rua de prédios baixos, apartamento comum, notebook, desenho a carvão, gato, jazz suave.
+- Reserva: vale com neve e chalés iluminados; costa com farol e mar agitado.
 Manter pelo menos 4 ideias à frente, sem copiar cenas nem textos de outros canais.
