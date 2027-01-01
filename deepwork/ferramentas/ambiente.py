@@ -1,4 +1,4 @@
-"""Ambiente de 3 min que fica bem baixo sob a musica. Uso: python ambiente.py chuva|lareira saida.wav semente"""
+"""Ambiente de 3 min que fica bem baixo sob a musica. Uso: python ambiente.py chuva|lareira|vento|calmo saida.wav semente"""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 import numpy as np, sons, wave
 from scipy.signal import butter,sosfilt,fftconvolve
@@ -28,5 +28,10 @@ while t<T-1:
 ir=np.exp(-np.arange(int(.18*SR))/SR/.05)*rng.standard_normal(int(.18*SR)); ir/=np.sqrt((ir**2).sum())
 e=e*.8+.22*np.stack([fftconvolve(e[:,j],ir)[:n] for j in(0,1)],1)
 o=c*.0125+r*.0065+e*.07 if sys.argv[1]=='lareira' else c*.0155+r*.0035
+# vento (nevasca, neve): rajadas lentas, sem nenhum som de agua; calmo (nublado, neblina): so o sopro grave da sala
+if sys.argv[1] in ('vento','calmo'):
+    g=np.interp(np.arange(n)/SR,np.arange(0,T+4,4),.45+.75*rng.random(len(np.arange(0,T+4,4))))[:,None]
+    v=sosfilt(butter(2,[110,620],'band',fs=SR,output='sos'),rng.standard_normal((n,2)),axis=0); v/=v.std()
+    o=v*g*.013+r*.005 if sys.argv[1]=='vento' else r*.005
 print('pico',abs(o).max())
 with wave.open(sys.argv[2],'wb') as g: g.setnchannels(2);g.setsampwidth(2);g.setframerate(SR);g.writeframes((np.clip(o,-1,1)*32767).astype('<i2').tobytes())
