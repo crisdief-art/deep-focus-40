@@ -23,6 +23,15 @@ Decidida pelo dono (King Bale) em 31/12/2026, com automação total: os vídeos 
 - Cavalo: escultura, quadro ou foto com acabamento de objeto real.
 - Antes de animar, olhe a imagem inteira e com zoom e pergunte: passaria por foto? Se não, acerte cor e contraste; se ainda assim não passar, use a segunda tentativa. Se nenhuma servir, não publique.
 
+### Visual "noite azul" (pedido do dono em 31/12/2026, com foto da TV; vale do episódio 03 em diante)
+- Onde divergir das outras regras de imagem, vale esta seção. Os episódios 01 e 02 ficam como estão.
+- Cena: sala alta e escura à noite, janela de vidro do chão ao teto, vista ampla com muitas luzinhas ao longe, nuvens carregadas e um relâmpago iluminando o céu por dentro das nuvens.
+- Cor: tudo em azul profundo com brilho ciano, quase de uma cor só; sala em silhueta. Aqui o azul forte é desejado, mas tem que continuar parecendo foto real, com detalhe nas sombras e sem estourar o clarão.
+- Primeiro plano: mesa com notebook aberto (código em inglês em movimento, sem marca), xícara com vapor, sofá ou poltrona baixa, planta. Um gato preto deitado, de costas, em parte dos episódios.
+- Continuam obrigatórios: o cavalo e o vasinho com EXATAMENTE três folhas, visíveis mesmo no escuro (recorte contra a janela ou reflexo azul).
+- Movimento: vapor, código, luzes da cidade, nuvens lentas e relâmpago suave, que cresce e apaga devagar, 1 ou 2 por laço de 28 s. Nunca piscar rápido nem clarear a tela toda. Sem som de trovão forte.
+- É referência de estilo, não para copiar: imagem sempre original, com prédios, sala, ângulo e objetos próprios. A variedade vem da vista, da sala, do cavalo e do ritmo.
+
 ## Regras da música
 - ElevenMusic, 12 faixas instrumentais de 300000 ms, 1 variação cada (1 crédito cada). Nunca Suno. Um ritmo por vídeo.
 - Aprovados, nesta ordem: lo-fi (72 a 82 BPM), jazz suave com escovinha (70 a 84), synth noturno (84 a 94). Deep house recusado: rápido. Não repetir o ritmo do vídeo anterior.
@@ -50,10 +59,11 @@ Decidida pelo dono (King Bale) em 31/12/2026, com automação total: os vídeos 
 - 02 (06/01/2027): metrópole à noite com chuva, moderno, 3 telas, quadro de cavalo preto, synth noturno. "Own the Night".
 
 ## Fila
-- 03 (08/01): vale com neve e chalés iluminados, cabana rústica, 2 telas, foto emoldurada, jazz suave.
-- 04 (11/01): mar batendo na falésia ao pôr do sol com farol, concreto e vidro, 2 telas, escultura branca, lo-fi.
-- 05 (13/01): rua calma de bairro ao amanhecer, escritório comum em casa, notebook, foto pequena, jazz suave.
-- 06 (15/01): jardim com chuva e lanternas, biblioteca clássica, 1 tela, quadro a óleo, lo-fi.
-- 07 (18/01): baía com ponte iluminada e barcos, moderno, 3 telas, escultura preta, synth noturno.
-- 08 (20/01): cidade antiga de telhados com chuva fina, sótão clássico, 1 tela, desenho a carvão, jazz suave.
+Todas no visual "noite azul".
+- 03 (08/01): metrópole vista de um apartamento alto, tempestade ao longe, sofá, notebook, xícara com vapor, gato preto; escultura de cavalo em silhueta; jazz suave.
+- 04 (11/01): baía com ponte iluminada e barcos, concreto e vidro, 2 telas, escultura branca, lo-fi.
+- 05 (13/01): vale com neve e chalés iluminados, cabana com parede de vidro, notebook, foto emoldurada, gato, jazz suave.
+- 06 (15/01): cidade antiga de telhados com chuva fina, biblioteca clássica com janela alta, 1 tela, quadro a óleo, lo-fi.
+- 07 (18/01): metrópole à beira de um rio, escritório moderno de canto, 3 telas, escultura preta, synth noturno.
+- 08 (20/01): costa com farol e mar agitado, sala de vidro na falésia, notebook, desenho a carvão, gato, jazz suave.
 Manter pelo menos 4 ideias à frente, sem copiar cenas nem textos de outros canais.
